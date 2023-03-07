@@ -1,5 +1,5 @@
 import sys
-from symbols import Type
+from symbols.Symbols import *
 class static_property:#用来在定义类属性为类的实例
     def __init__(self, getter):
         self.__getter = getter

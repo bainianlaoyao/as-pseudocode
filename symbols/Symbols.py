@@ -1,6 +1,6 @@
 from typing import List, DefaultDict
 from collections import defaultdict
-import lexer.Lexer as Lexer
+from lexer.Lexer import *
 
 class Env:
     table : List[DefaultDict] = []
@@ -20,7 +20,7 @@ class Env:
     def pop():
         Env.table.pop()
 
-class Type(Lexer.Word):
+class Type(Word):
     width = 0
     _Integer = None
     _Real = None
