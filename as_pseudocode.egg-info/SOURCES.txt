@@ -3,6 +3,7 @@ as_pseudocode.egg-info/PKG-INFO
 as_pseudocode.egg-info/SOURCES.txt
 as_pseudocode.egg-info/dependency_links.txt
 as_pseudocode.egg-info/top_level.txt
+inner/Node.py
 inner/__init__.py
 lexer/Lexer.py
 lexer/Tag.py

@@ -1,4 +1,4 @@
 
-from . import Lexer
-from . import Tag
-from . import Token
+from .Lexer import *
+from .Tag import *
+from .Token import *

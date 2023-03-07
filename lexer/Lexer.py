@@ -1,6 +1,6 @@
 import sys
-from Token import *
-
+from lexer import *
+from symbols.Symbols import *
     
 
 
@@ -51,6 +51,7 @@ class Lexer:
         #filter of space and \n\t char
         flag = True
         while(flag):
+            Lexer.readch()
             if Lexer.peek == ' ' or Lexer.peek == '\t':
                 continue
             elif Lexer.peek == '\n':
@@ -60,7 +61,8 @@ class Lexer:
         
         #can't use switch to be simplify, so use if-elif
         if Lexer.peek == '<':       #<- or <= or <
-            next = Lexer.readch()
+            Lexer.readch()
+            next = Lexer.peek
             if next =='-':
                 return Word.ARROW
             elif next == '=':
@@ -100,7 +102,7 @@ class Lexer:
         if Lexer.peek.isalpha():
             name = ''
             while Lexer.peek.isalpha():
-                name.append(Lexer.peek)
+                name = name + Lexer.peek
                 Lexer.readch()
             #check if the name is be reverse
             word = Lexer.words.get(name,None)
@@ -108,15 +110,23 @@ class Lexer:
             if word != None:     # if in the reserved words
                 return word
             word = Word(name,Tag.ID)
-            return Word
+            return word
 
         #return any character in the end
         token = Token(Lexer.peek)
         Lexer.peek = ' '
         return token
     
-                
+if __name__ == '__main__':
+    import io
+    import select
+    inp = "IF a = 5 THEN\n     a <- a + 1\n     OUTPUT a\nENDIF\n"
+    sys.stdin = io.StringIO(inp)
 
+    print('code : \n' + inp)
+    for i in range(100):
+        a = Lexer.scan()
+        print(a.to_string(),end=' ')
         
 
         

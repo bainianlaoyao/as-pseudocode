@@ -1,22 +1,23 @@
 from typing import List, DefaultDict
 from collections import defaultdict
+from lexer import *
 from lexer.Token import *
 
 
-
 class Type(Word):
-    width = 0
+    width : int = 0
     _Integer = None
     _Real = None
     _Char = None
     _Boolean = None
     _String = None
 
+
     def __init__(self, lexeme : str, tag : int,w:int):
         super().__init__(lexeme,tag)
         self.width = w
         
-    def numeric(p : Type):
+    def numeric(p):
         if p == Type.Char or p == Type.Integer or p == Type.Real:
             return True
         return False
@@ -73,7 +74,7 @@ class Array(Type):
     
     
     
-# if __name__ == '__main__':
-#     a = Type('a',1,2)
-#     print(a.lexeme)
-#     print(Type.Integer.lexeme)
+if __name__ == '__main__':
+    a = Type('a',1,2)
+    print(a.lexeme)
+    print(Type.max(Type.Integer,Type.Char).lexeme)

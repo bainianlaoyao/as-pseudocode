@@ -10,9 +10,10 @@ class static_property:#用来在定义类属性为类的实例
         return static_property(getter_fn)
     
 
-import Tag
+from lexer import *
 
 class Token:
+    tag = None
     def __init__(self, t):
         self.tag = t
 
@@ -25,7 +26,7 @@ class Num(Token):
         self.value = v
 
     def to_string(self):
-        return str(self.value)
+        return '<INTEGER, ' + str(self.value) + '>'
 class Word(Token):
     _AND = None
     _OR = None
@@ -39,12 +40,13 @@ class Word(Token):
     _TEMP = None
     _ARROW = None
 
+    lexeme = None
     def __init__(self,lexeme,tag):
         super().__init__(tag)
         self.lexeme = lexeme
-
     def to_string(self):
-        return self.lexeme
+        return f"<{self.lexeme}>"
+
     
     @static_property
     def AND(cls):
@@ -106,3 +108,5 @@ class Real(Token):
     def __init__(self,value : float):
         self.value = value
         super().__init__(Tag.REAL)
+    def to_string(self):
+        return f"<REAL, {self.value}"
