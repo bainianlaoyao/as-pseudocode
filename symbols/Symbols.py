@@ -1,24 +1,8 @@
 from typing import List, DefaultDict
 from collections import defaultdict
-from lexer.Lexer import *
+from lexer.Token import *
 
-class Env:
-    table : List[DefaultDict] = []
 
-    def put(w, i ):
-        Env.table[-1][w] = i
-    def get(w):
-        for index in range(1,len(Env.table) + 1):
-            found = Env.table[-index].get(w,None)
-            if found != None:
-                return found
-        else:
-            return None
-        
-    def push(env : defaultdict):
-        Env.table.append(Env)
-    def pop():
-        Env.table.pop()
 
 class Type(Word):
     width = 0
@@ -32,7 +16,7 @@ class Type(Word):
         super().__init__(lexeme,tag)
         self.width = w
         
-    def numeric(p):
+    def numeric(p : Type):
         if p == Type.Char or p == Type.Integer or p == Type.Real:
             return True
         return False

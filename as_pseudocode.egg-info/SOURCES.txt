@@ -5,8 +5,11 @@ as_pseudocode.egg-info/dependency_links.txt
 as_pseudocode.egg-info/top_level.txt
 inner/__init__.py
 lexer/Lexer.py
+lexer/Tag.py
+lexer/Token.py
 lexer/__init__.py
 paraser/__init__.py
 paraser/paraser.py
+symbols/Env.py
 symbols/Symbols.py
 symbols/__init__.py
