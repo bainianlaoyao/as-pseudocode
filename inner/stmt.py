@@ -1,0 +1,148 @@
+from inner import *
+
+class Stmt(Node):
+    _Null = None
+    @static_property
+    def Null(cls):
+        if cls._Null is None:
+            cls._Null = Stmt()
+        return cls._Null
+    
+    after = 0  
+    _Enclosing = None
+    @static_property
+    def Enclosing(cls):
+        if cls._Enclosing is None:
+            cls._Enclosing = Stmt.Null
+        return cls._Enclosing
+
+class If(Stmt):
+    def __init__(self,x : Expr, s : Stmt):
+        self.expr = x
+        self.stmt = s
+        if self.expr.type != Type.Boolean:
+            self.error("expr must be boolean")
+    
+    def gen(self,b,a):
+        label = self.newLabel()
+        self.expr.jumping(0,a)
+        self.emitLabel(label)
+        self.stmt.gen(label,a)
+
+class Else(If):
+    def __init__(self,x : Expr,s1 : Stmt,s2 : Stmt):
+        self.expr = x
+        self.stmt1 = s1
+        self.stmt2 = s2
+        if self.expr.type != Type.Boolean:
+            self.error("expr must be boolean")
+    def gen(self,b,a):
+        label1 = self.newLabel()
+        label2 = self.newLabel()
+
+        self.expr.jumping(0,label2)
+        self.emitLabel(label1)
+        self.stmt1.gen(label1,a)
+        self.emit(f"goto L{a}")
+
+        self.emitLabel(label2)
+        self.stmt2.gen(label2,a)
+
+class While(Stmt):
+    def init(self, x: Expr,s : Stmt):
+        self.expr = x
+        self.stmt = s
+        if self.expr.type != Type.Boolean:
+            self.error("expr must be boolean")
+    def gen(self,b : int,a : int):
+        self.after = a
+        self.expr.jumping(0,a)
+        label = self.newLabel()
+        self.emitLabel(label)
+        self.stmt.gen(label,b)
+        self.emit(f"goto L{b}" )
+
+class Do(Stmt):
+    def init(self,s : Stmt, x : Expr):
+        self.stmt = s
+        self.expr = x
+        if self.expr.type != Type.Boolean:
+            self.error("expr must be boolean")
+    def gen(self,b : int,a : int):
+        self.after = a
+        label = self.newLabel()
+        self.stmt.gen(b,label)
+        self.emitLabel(label)
+        self.expr.jumping(b,0)
+
+class Set(Stmt):# 赋值
+    def __init__(self,i : Id,x : Expr):
+        self.id = i
+        self.expr = x 
+        if Set.check(self.id.type , self.expr.type) == None:
+            self.error("type error")
+
+    def gen(self,b:int , a:int):
+        self.emit(f'{self.id.to_string()} = {self.expr.gen().to_string()}')
+
+    def check(p1 : Type,p2 : Type):
+        if Type.numeric(p1) and Type.numeric(p2):
+            return p1
+        elif p1 == p2 == Type.Boolean:
+            return p1
+        else:
+            return None
+    
+class SetElem(Stmt): #数组元素赋值
+    def __init__(self, x : Access , y : Expr):
+        self.array = x.array
+        self.index = x.index
+        self.expr = y
+        if SetElem.check(x.type,y.type) == None:
+            self.error("type error")
+
+    def check(p1 : Type, p2 : Type):
+        if isinstance(p1) or isinstance(p2):
+            return None
+        elif p1 == p2:
+            return p1
+        elif Type.numeric(p1) and Type.numeric(p2):
+            return p1
+        else:
+            return None
+        
+    def gen(self,b,a):
+        s1 = self.index.reduce()
+        s2 = self.expr.reduce()
+        self.emit(f"{self.array.to_string()}[{s1}] = {s2}")
+
+class Seq(Stmt):
+    def __init__(self , s1 : Stmt , s2 : Stmt):
+        self.stmt1 = s1
+        self.stmt2 = s2
+    
+    def gen(self,b,a):
+        if self.stmt1 == Stmt.Null:
+            self.stmt2.gen(b,a)
+        elif self.stmt2 == Stmt.Null:
+            self.stmt1.gen(b,a)
+        else:
+            label = self.newLabel()
+            self.stmt1.gen(b,label)
+            self.emitLabel(label)
+            self.stmt2.gen(label,a)
+
+class Break(Stmt):
+    stmt : Stmt
+    def __init__(self):
+        if self.stmt.Enclosing == Stmt.Null:
+            self.error("unclosed break statement")
+        self.stmt = Stmt.Enclosing
+
+    def gen(self):
+        self.emit(f"goto L{self.stmt.after}")
+
+
+
+
+

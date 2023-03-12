@@ -205,18 +205,3 @@ class Access(Op):
     def to_string(self):
         return self.array.to_string() + f'[{self.index.to_string()}]'
     
-class Stmt(Node):
-    _Null = None
-    @static_property
-    def Null(cls):
-        if cls._Null is None:
-            cls._Null = Stmt()
-        return cls._Null
-    
-    after = 0
-    _Enclosing = None
-    @static_property
-    def Enclosing(cls):
-        if cls._Enclosing is None:
-            cls._Enclosing = Stmt.Null
-        return cls._Enclosing
