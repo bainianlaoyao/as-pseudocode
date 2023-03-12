@@ -2,7 +2,7 @@
 import setuptools
 
 setuptools.setup(
-    name="as-pseudocode",
-    version="1.0",
+    name="as_pseudocode",
+    version="1.1",
     packages=["lexer", "symbols","paraser","inner"]
 )

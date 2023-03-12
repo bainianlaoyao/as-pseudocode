@@ -1,4 +1,4 @@
 from lexer import *
 
 
-from Node import *
+from .Node import *

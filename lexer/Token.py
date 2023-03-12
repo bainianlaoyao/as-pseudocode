@@ -1,3 +1,6 @@
+from lexer import *
+
+
 class static_property:#用来在定义类属性为类的实例
     def __init__(self, getter):
         self.__getter = getter
@@ -9,8 +12,6 @@ class static_property:#用来在定义类属性为类的实例
     def __call__(getter_fn):
         return static_property(getter_fn)
     
-
-from lexer import *
 
 class Token:
     tag = None

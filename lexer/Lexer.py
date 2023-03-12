@@ -1,6 +1,6 @@
 import sys
+
 from lexer import *
-from symbols.Symbols import *
     
 
 

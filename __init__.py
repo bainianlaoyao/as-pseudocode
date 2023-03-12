@@ -1,4 +1,4 @@
-import lexer
-import paraser
-import symbols
-import inner
+from inner import *
+from lexer import *
+from paraser import *
+from symbols import *

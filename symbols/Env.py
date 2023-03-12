@@ -1,6 +1,7 @@
 from typing import List, DefaultDict
 from collections import defaultdict
 
+
 class Env:
     table : List[DefaultDict] = []
 

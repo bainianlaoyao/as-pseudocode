@@ -1,9 +1,7 @@
 from typing import List, DefaultDict
 from collections import defaultdict
+
 from lexer import *
-from lexer.Token import *
-
-
 class Type(Word):
     width : int = 0
     _Integer = None
