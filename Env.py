@@ -15,7 +15,10 @@ class Env:
         else:
             return None
         
-    def push(env : defaultdict):
-        Env.table.append(Env)
+    def push(self,*env : defaultdict):
+        if env:
+            self.table.append(env[0])
+        else:
+            self.table.append(defaultdict())
     def pop():
         Env.table.pop()
