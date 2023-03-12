@@ -1,4 +1,4 @@
-from . import hello
+from packb.hello import *
 
-hello.hello()
-print('from packb')
+if __name__ == '__main__':
+    hello()
