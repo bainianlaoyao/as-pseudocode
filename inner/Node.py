@@ -1,5 +1,5 @@
-from inner import *
 
+from lexer import *
 
 class Node:
     lexline = 0

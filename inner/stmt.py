@@ -1,15 +1,20 @@
-from inner import *
+from Node import *
 
 class Stmt(Node):
     _Null = None
+    _Enclosing = None 
+    
+    after = 0  
+   
+    def gen(b,a):
+        pass
+
     @static_property
     def Null(cls):
         if cls._Null is None:
             cls._Null = Stmt()
         return cls._Null
     
-    after = 0  
-    _Enclosing = None
     @static_property
     def Enclosing(cls):
         if cls._Enclosing is None:
