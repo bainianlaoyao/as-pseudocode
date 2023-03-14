@@ -42,3 +42,6 @@ class Tag:
 
     MINUS = 155
     TEMP = 156
+
+    DIV = -1
+    MOD = -1

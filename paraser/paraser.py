@@ -26,6 +26,7 @@ class Paraser:
 
     #大的要来力
     def program(self):
+        self.match("START")        
         s : Stmt = self.block()
         begin = s.newLabel()
         after = s.newLabel()
@@ -33,14 +34,15 @@ class Paraser:
         s.emitLabel(begin)
         s.gen(begin,after)
         s.emitLabel(after)
+        self.match("END")
+
 
     def block(self):
-        self.match("START")
+
 
         self.env.push()
         s = self.stmts()
 
-        self.match("END")
         self.env.pop()
         return s
     
@@ -51,5 +53,176 @@ class Paraser:
             return Seq(self.stmt(),self.stmts())
     
     def stmt(self):
+        x : Expr
+        s : Stmt
+        s1 : Stmt
+        s2 : Stmt
+        savedStmt : Stmt
+        t = self.look.tag
+
+        if t == Tag.IF:
+            self.match(Tag.IF)
+            x = self.bool()
+            self.match(Tag.THEN)
+            s1 : Stmt = self.block()
+            if self.look.tag != Tag.ELSE:
+                return If(x,s1)
+            s2 = self.block()
+            return Else(x,s1,s2)
+        elif t == Tag.WHILE:
+            while_node = While()
+            x = self.bool()
+            savedStmt = Stmt.Enclosing
+            Stmt.Enclosing = while_node
+            self.match(Tag.WHILE)
+            x = self.bool()
+            self.match(Tag.DO)
+            s1 = self.block()
+            while_node.init(x,s1)
+            Stmt.Enclosing = savedStmt
+            return while_node
+        elif t == Tag.REPEAT:
+            do_node = Do()
+            savedStmt = Stmt.Enclosing
+            Stmt.Enclosing = do_node
+            self.match(Tag.REPEAT)
+            s1 = self.block()
+            self.match(Tag.UNTIL)
+            x = self.bool()
+            do_node.init(s1,x)
+            Stmt.Enclosing = savedStmt
+            return do_node
+
+        elif t == Tag.BREAK:
+            self.match(Tag.BREAK)
+            return Break()
+        else:
+            return self.assigh()
         
+    
+    def assigh(self):
+        stmt : Stmt
+        t : Token = self.look
+        self.match(Tag.ID)
+        id = Env.get(t)
+        if id == None:
+            self.error(t.to_string() + " Not declared before access")
+        if self.look.tag == Tag.ARROW:
+            self.move()
+            stmt = Set(id,self.bool())
+        else:
+            x = self.offset(id)
+            self.match(Tag.ARROW)
+            stmt = SetElem(x,self.bool())
+        return stmt
+
+    def bool(self) -> Expr:
+        x = self.join()
+        while self.look.tag == Tag.OR:
+            tok = self.look
+            self.move()
+            x = Or(tok,x,self.join())
+
+        return x
+
+    def join(self) -> Expr:
+        x = self.equality()
+        while self.look.tag == Tag.AND:
+            tok = self.look
+            self.move()
+            x = And(tok,x,self.equality())
+        return x
+    
+    def equality(self) -> Expr:
+        x = self.rel()
+        while self.look.tag == Tag.EQ or self.look.tag == Tag.NE:
+            tok = self.look
+            self.move()
+            x = Rel(tok,x,self.rel())
+
+    def rel(self) -> Expr:
+        x = self.expr()
+        if self.look.tag in ['<','>',Tag.GE,Tag.LE]:
+            tok = self.look
+            self.move()
+            return Rel(tok,x,self.expr())
+        else:
+            return x
+    
+    def expr(self) -> Expr:
+        x = self.term()
+        while self.look.tag in ['+','-']:
+            tok = self.look
+            self.move()
+            x = Arith(tok,x,self.term())
+        return x
+    
+    def term(self) -> Expr:
+        x = self.unary()
+        while self.look.tag in ['*' , '/' , Tag.DIV]:
+            tok = self.look
+            self.move()
+            x = Arith(tok,x,self.unary())
+    
+    def unary(self) -> Expr:
+        if self.look.tag == '!':
+            tok = self.look
+            self.move()
+            return Not(tok,self.unary())
+        else:
+            return self.factor()
+    
+    def factor(self) -> Expr:
+        x : Expr = None
+        if self.look.tag == '(':
+            self.move()
+            x = self.bool()
+            self.match(')')
+        elif self.look.tag == Tag.INTEGER:
+            x = Constant(Tag.INTEGER,Type.Integer)
+            self.move()
+            return x
+        elif self.look.tag == Tag.REAL:
+            x = Constant(Tag.REAL,Type.Real)
+            self.move()
+            return x
+        elif self.look.tag == Tag.TRUE:
+            x = Constant.TRUE
+            self.move()
+            return x
+        elif self.look.tag == Tag.FALSE:
+            x= Constant.FALSE
+            self.move()
+            return x
+        elif self.look.tag == Tag.ID:
+            s = self.look.to_string()
+            id : Id = Env.get(self.look)
+            if id == None:
+                self.error(self.look.to_string() + 'undeclared before access')
+            self.move()
+            if self.look.tag != '[':
+                return id
+            return self.offset(id)
+        
+    def offset(self, a : Id) -> Access:
+        i : Expr
+        w : Expr
+        t1 : Expr
+        t2 : Expr
+        loc : Expr #继承id
+        type  = a.type
+        self.match('[')
+        i = self.bool()
+        self.match(']')
+
+        type = type.of 
+        loc = i
+        while self.look.tag == '[':
+            self.match('[')
+            i = self.bool()
+            self.match(']')
+
+            loc = Arith(Token('+' , loc,i))
+        return Access(a,loc,type)
+
 
