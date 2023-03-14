@@ -5,11 +5,14 @@ from collections import defaultdict
 class Env:
     table : List[DefaultDict] = []
 
-    def put(w, i ):
-        Env.table[-1][w] = i
-    def get(w):
-        for index in range(1,len(Env.table) + 1):
-            found = Env.table[-index].get(w,None)
+    def __init__(self):
+        self.table = []
+
+    def put(self,w, i ):
+        self.table[-1][w.lexeme] = i
+    def get(self,w):
+        for index in range(1,len(self.table) + 1):
+            found = self.table[-index].get(w.lexeme,None)
             if found != None:
                 return found
         else:
@@ -20,5 +23,5 @@ class Env:
             self.table.append(env[0])
         else:
             self.table.append(defaultdict())
-    def pop():
-        Env.table.pop()
+    def pop(self):
+        self.table.pop()

@@ -5,28 +5,34 @@ from Env import *
 
 class Paraser:
     look:Token #向前看符号
-    env : Env #符号表
+    env : Env  #符号表
     used : int #用于变量声明的存储位置
     lex : Lexer ##词法分析器
     def __init__(self,lex : Lexer):
         self.lex = lex
+        self.move()
+        self.env = Env()
+        self.used = 0
         
     def move(self):
+        
         self.look = self.lex.scan()
-        self.move()
+        print(self.look.to_string())
+        
     def error(self,msg : str):
         print(f"neer the line {self.lex.line}. Error message: {msg}")
         raise Exception()
     
     def match(self,tag : int):
         if self.look.tag == tag:
+            
             self.move()
         else:
             self.error("syntax error")
 
     #大的要来力
     def program(self):
-        self.match("START")        
+        self.match(Tag.START)        
         s : Stmt = self.block()
         begin = s.newLabel()
         after = s.newLabel()
@@ -34,7 +40,7 @@ class Paraser:
         s.emitLabel(begin)
         s.gen(begin,after)
         s.emitLabel(after)
-        self.match("END")
+        self.match(Tag.END)
 
 
     def block(self):
@@ -47,7 +53,7 @@ class Paraser:
         return s
     
     def stmts(self):
-        if self.look.tag == 'END':
+        if self.look.tag == Tag.END:
             return Stmt.Null
         else:
             return Seq(self.stmt(),self.stmts())
@@ -68,6 +74,7 @@ class Paraser:
             if self.look.tag != Tag.ELSE:
                 return If(x,s1)
             s2 = self.block()
+            self.match(Tag.ENDIF)
             return Else(x,s1,s2)
         elif t == Tag.WHILE:
             while_node = While()
@@ -78,8 +85,10 @@ class Paraser:
             x = self.bool()
             self.match(Tag.DO)
             s1 = self.block()
+            self.match(Tag.ENDWHILE)
             while_node.init(x,s1)
             Stmt.Enclosing = savedStmt
+            
             return while_node
         elif t == Tag.REPEAT:
             do_node = Do()
@@ -96,15 +105,45 @@ class Paraser:
         elif t == Tag.BREAK:
             self.match(Tag.BREAK)
             return Break()
+        elif t == Tag.DECLARE:
+            self.decl()
         else:
             return self.assigh()
         
-    
+    def decl(self):
+        self.match(Tag.DECLARE)
+        tok = self.look
+        self.match(Tag.ID)
+        self.match(':')
+        type = self.type()
+        id = Id(tok,type,self.used)
+        self.env.put(tok,id)
+        self.used +=1
+
+    def type(self):
+        p = self.look
+        if p.tag == Tag.BASIC:
+            self.match(Tag.BASIC)
+            return p
+        else:
+            return self.dims()
+    def dims(self):
+        self.match(Tag.ARRAY)
+        self.match('[')
+        tok : Num= self.look
+        self.match(Tag.INTEGER)
+        if self.look.tag == ',':
+            p = self.dims(p)
+        self.match(']')
+        self.match(Tag.OF)
+        p = self.type()
+        return Array(tok.value , p)
+
     def assigh(self):
         stmt : Stmt
         t : Token = self.look
         self.match(Tag.ID)
-        id = Env.get(t)
+        id = self.env.get(t)
         if id == None:
             self.error(t.to_string() + " Not declared before access")
         if self.look.tag == Tag.ARROW:
@@ -135,11 +174,11 @@ class Paraser:
     
     def equality(self) -> Expr:
         x = self.rel()
-        while self.look.tag == Tag.EQ or self.look.tag == Tag.NE:
+        while self.look.tag == '=' or self.look.tag == Tag.NE:
             tok = self.look
             self.move()
             x = Rel(tok,x,self.rel())
-
+        return x
     def rel(self) -> Expr:
         x = self.expr()
         if self.look.tag in ['<','>',Tag.GE,Tag.LE]:
@@ -163,7 +202,7 @@ class Paraser:
             tok = self.look
             self.move()
             x = Arith(tok,x,self.unary())
-    
+        return x
     def unary(self) -> Expr:
         if self.look.tag == '!':
             tok = self.look
@@ -179,11 +218,11 @@ class Paraser:
             x = self.bool()
             self.match(')')
         elif self.look.tag == Tag.INTEGER:
-            x = Constant(Tag.INTEGER,Type.Integer)
+            x = Constant(self.look,Type.Integer)
             self.move()
             return x
         elif self.look.tag == Tag.REAL:
-            x = Constant(Tag.REAL,Type.Real)
+            x = Constant(self.look,Type.Real)
             self.move()
             return x
         elif self.look.tag == Tag.TRUE:
@@ -196,7 +235,7 @@ class Paraser:
             return x
         elif self.look.tag == Tag.ID:
             s = self.look.to_string()
-            id : Id = Env.get(self.look)
+            id : Id = self.self.env.get(self.look)
             if id == None:
                 self.error(self.look.to_string() + 'undeclared before access')
             self.move()

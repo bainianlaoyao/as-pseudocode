@@ -10,13 +10,13 @@ class Node:
         raise Exception()
 
     lable = 0
-    def newLabel():
+    def newLabel(self):
         Node.lable += 1
         return Node.lable
-    def emitLabel(i : int):
-        print(f"L{i}:")
-    def emit(s):
-        print(f"\n {s}")
+    def emitLabel(self,i : int):
+        print(f"L{i}:",end = ' ')
+    def emit(self,s):
+        print(f"{s} ")
     
 class Expr(Node):
     def __init__(self,op : Token, type :Type):
@@ -52,9 +52,9 @@ class Op(Expr):
         super().__init__(tok,type)
     
     def reduce(self):
-        x : Expr= Op.gen()
+        x : Expr= self.gen()
         t = Temp(self.type)
-        Node.emit(t.to_string() + '=' + x.to_string())
+        self.emit(t.to_string() + '=' + x.to_string())
         return t
 
 class Arith(Op): #双目运算符
@@ -65,6 +65,8 @@ class Arith(Op): #双目运算符
         self.type = Type.max(expr1.type,expr2.type)
         if self.type == None:
             self.error('type error')
+        self.expr1 = expr1
+        self.expr2 = expr2
     def gen(self):
         return Arith(self.op,self.expr1.reduce(),self.expr2.reduce())
     def to_string(self):
@@ -83,7 +85,7 @@ class Temp(Expr):
 class Constant(Expr):
     def __init__(self,*args):
         if len(args) == 2: #str
-            super().__init__(self,args[0],args[1])
+            super().__init__(args[0],args[1])
         elif len(args) == 1:#num
             super().__init__(Num(args[0]), Type.Integer)
         

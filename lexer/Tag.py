@@ -1,47 +1,43 @@
 class Tag:
     # 终结符号词法单元对应常量(由128开始，避开ascii码范围)
-
+    START =  128
+    END =  129
     # 基本数据类型
-    INTEGER = 128
-    REAL = 129
-    CHAR = 0
-    BOOLEAN = 0
-    STRING = 130
-    ARRAY = 131
-
-    OF = 132
-
+    INTEGER =  130
+    REAL =  131
+    CHAR =  132
+    BOOLEAN =  133
+    STRING =  134
+    ARRAY =  135
+    OF =  136
     # 条件表达式
-    TRUE = 133
-    FALSE = 134
-    AND = 135
-    OR = 136
-    NOT = 137
-    EQ = 138  # equal
-    GE = 139  # greater equal
-    LE = 140  # less equal
-    NE = 141  # not equal
-
+    TRUE =  137
+    FALSE =  138
+    AND =  139
+    OR =  140
+    NOT =  141
+    EQ = 142  # equal 
+    GE = 143  # greater equal 143
+    LE = 144  # less equal 144
+    NE = 145  # not equal 145
     # 变量
-    ID = 142
-
+    DECLARE =  146
+    ID =  147
+    BASIC =  148
     # 关键字
-    IF = 143
-    THEN = 144
-    ELSE = 145
-    ENDIF = 146
-    ARROW = 148
-
-    FOR = 147
-    TO = 149
-    DO = 150
-    WHILE = 151
-    REPEAT = 152
-    UNTIL = 153
-    BREAK = 0
-
-    MINUS = 155
-    TEMP = 156
-
-    DIV = -1
-    MOD = -1
+    IF =  149
+    THEN =  150
+    ELSE =  151
+    ENDIF =  152
+    ARROW =  153
+    FOR =  154
+    TO =  155
+    DO =  156
+    WHILE =  157
+    ENDWHILE =  158
+    REPEAT =  159
+    UNTIL =  160
+    BREAK =  161
+    MINUS =  162
+    TEMP =  163
+    DIV =  164

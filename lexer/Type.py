@@ -1,7 +1,7 @@
 from typing import List, DefaultDict
 from collections import defaultdict
 
-from lexer import *
+from lexer.Token import *
 class Type(Word):
     width : int = 0
     _Integer = None
@@ -32,32 +32,33 @@ class Type(Word):
     @static_property
     def Integer(cls):
         if cls._Integer is None:
-            cls._Integer = Type('INTEGER',Tag.INTEGER,4)
+            cls._Integer = Type('INTEGER',Tag.BASIC,4)
         return cls._Integer
     
     @static_property
     def Real(cls):
         if cls._Real is None:
-            cls._Real = Type('REAL',Tag.REAL,8)
+            cls._Real = Type('REAL',Tag.BASIC,8)
         return cls._Real
     
     @static_property
     def Char(cls):
         if cls._Char is None:
-            cls._Char = Type('CHAR',Tag.CHAR,1)
+            cls._Char = Type('CHAR',Tag.BASIC,1)
         return cls._Char
     
     @static_property
     def String(cls):
         if cls._String is None:
-            cls._String = Type('STRING',Tag.STRING,0)
+            cls._String = Type('STRING',Tag.BASIC,0)
         return cls._String
     
     @static_property
     def Boolean(cls):
         if cls._Boolean is None:
-            cls._Boolean = Type('BOOLEAN',Tag.BOOLEAN)
+            cls._Boolean = Type('BOOLEAN',Tag.BASIC,0)
         return cls._Boolean
+    
 class Array(Type):
     of = None
     size = None

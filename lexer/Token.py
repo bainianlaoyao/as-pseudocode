@@ -1,4 +1,4 @@
-from lexer import *
+from lexer.Tag import *
 
 
 class static_property:#用来在定义类属性为类的实例
@@ -46,7 +46,7 @@ class Word(Token):
         super().__init__(tag)
         self.lexeme = lexeme
     def to_string(self):
-        return f"<{self.lexeme}>"
+        return f"<{self.lexeme},{self.tag}>"
 
     
     @static_property

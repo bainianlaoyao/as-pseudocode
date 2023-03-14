@@ -1,23 +1,29 @@
 import sys
 
-from lexer import *
-    
+from lexer.Token import *
+from lexer.Type import *
 
 
 
 class Lexer:
     line = 1
-    peek = ''
+    peek = ' '
     words = {}
     def reserve(word):
         Lexer.words[word.lexeme] = word
     def __init__(self):
         #保存保留字
+        Lexer.reserve(Word('START',Tag.START))
+        Lexer.reserve(Word('END',Tag.END))
+
         Lexer.reserve(Word('IF', Tag.IF))
         Lexer.reserve(Word('THEN',Tag.THEN))
         Lexer.reserve(Word('ELSE', Tag.ELSE))
+        Lexer.reserve(Word('ENDIF', Tag.ENDIF))
+        
 
         Lexer.reserve(Word('WHILE',Tag.WHILE))
+        Lexer.reserve(Word('ENDWHILE',Tag.ENDWHILE))
         Lexer.reserve(Word("REPEAT",Tag.REPEAT))
         Lexer.reserve(Word("UNTIL",Tag.UNTIL))
         Lexer.reserve(Word('BREAK', Tag.BREAK))
@@ -28,12 +34,15 @@ class Lexer:
         Lexer.reserve(Word.TRUE)
         Lexer.reserve(Word.FALSE)
 
+        
+        Lexer.reserve(Word('DECLARE',Tag.DECLARE))
         #四个基本类型
-        Lexer.reserve(Type.Int)
-        Lexer.reserve(Type.Float)
+        Lexer.reserve(Type.Integer)
+        Lexer.reserve(Type.Real)
         Lexer.reserve(Type.String)
-        Lexer.reserve(Type.Bool)
+        Lexer.reserve(Type.Boolean)
     
+        Lexer.reserve(Word("ARRAY" , Tag.ARRAY))
     def readch(*char):
         if not char: # 没有传入参数
             Lexer.peek = sys.stdin.read(1)
@@ -44,30 +53,31 @@ class Lexer:
                 return False
             
             #当peek与c匹配时才会读取下一个
-            peek = ''
+            peek = ' '
             return True
-    def scan():
+    def scan(self):
 
         #filter of space and \n\t char
         flag = True
         while(flag):
-            Lexer.readch()
-            if Lexer.peek == ' ' or Lexer.peek == '\t':
-                continue
+            if Lexer.peek not in[' ','\t','\n']:
+                break
             elif Lexer.peek == '\n':
                 Lexer.line += 1
-            else:
-                break
+            Lexer.readch()
         
         #can't use switch to be simplify, so use if-elif
         if Lexer.peek == '<':       #<- or <= or <
             Lexer.readch()
             next = Lexer.peek
             if next =='-':
+                Lexer.peek = ' '
                 return Word.ARROW
             elif next == '=':
+                Lexer.peek = ' '
                 return Word.LE
             else:
+                Lexer.peek = ' '
                 return Token('<')
         
         elif Lexer.peek == '>':     # >= or >
@@ -119,7 +129,6 @@ class Lexer:
     
 if __name__ == '__main__':
     import io
-    import select
     inp = "IF a = 5 THEN\n     a <- a + 1\n     OUTPUT a\nENDIF\n"
     sys.stdin = io.StringIO(inp)
 
