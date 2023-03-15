@@ -1,0 +1,8 @@
+START
+DECLARE a : INTEGER
+WHILE a <= 5 DO
+ 
+ a<- a + 1
+ ENDWHILE
+
+ END

@@ -27,17 +27,17 @@ class Expr(Node):
     def reduce(self):
         return self
     def jumping(self,true_out,false_out):
-        Node.emit(Expr.emitjumps(self.to_string(),true_out,false_out))
+        self.emit(Expr.emitjumps(self.to_string(),true_out,false_out))
         pass
     def emitjumps(self,test : str, true_out : int,false_out : int):
         #if out == 0, mean through
         if true_out != 0 and false_out != 0:
-            Node.emit(f'if {test} goto L{true_out}')
-            Node.emit(f'goto L{false_out}')
+            self.emit(f'if {test} goto L{true_out}')
+            self.emit(f'goto L{false_out}')
         elif true_out != 0:
-            Node.emit(f'if {test} goto L{true_out}')
+            self.emit(f'if {test} goto L{true_out}')
         elif false_out != 0:
-            Node.emit(f'iffalse {test} goto L{false_out}')
+            self.emit(f'iffalse {test} goto L{false_out}')
 
     def to_string(self):
         return self.op.to_string()
@@ -115,14 +115,14 @@ class Logical(Expr):#AND OR NOT
         super().__init__(tok,None)
         self.expr1 = e1
         self.expr2 = e2
-        self.type = Logical.check(self.expr1.type,self.expr2.type)
+        self.type = self.check(self.expr1.type,self.expr2.type)
 
         #type check
         if self.type == None:
             self.error("type error")
 
 
-    def check(p1 : Type,p2 : Type):
+    def check(self,p1 : Type,p2 : Type):
         if p1 == p2 == Type.Boolean:
             return Type.Boolean
         else:
@@ -176,7 +176,7 @@ class Rel(Logical):
     def __init__(self,tok : Token,e1 : Expr,e2 : Expr):
         super().__init__(tok,e1,e2)
     
-    def check(p1: Type, p2: Type):
+    def check(self,p1: Type, p2: Type):
         if isinstance(p1,Array) or isinstance(p2,Array):
             return None
         elif p1 == p2:

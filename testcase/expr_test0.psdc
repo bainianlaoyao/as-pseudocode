@@ -1,0 +1,6 @@
+START
+
+DECLARE a : INTEGER 
+ a <- (9 -5) / 5 * 5
+
+END

@@ -1,0 +1,10 @@
+START
+DECLARE a : INTEGER
+
+a <- 4
+IF a >= 5 THEN
+
+a <- 6
+ENDIF
+
+END

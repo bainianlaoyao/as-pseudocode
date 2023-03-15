@@ -48,12 +48,14 @@ class Paraser:
 
         self.env.push()
         s = self.stmts()
-
+        if self.look.tag in [Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL]:
+            self.move()
+        
         self.env.pop()
         return s
     
     def stmts(self):
-        if self.look.tag == Tag.END:
+        if self.look.tag in [Tag.END,Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL]:
             return Stmt.Null
         else:
             return Seq(self.stmt(),self.stmts())
@@ -85,7 +87,7 @@ class Paraser:
             x = self.bool()
             self.match(Tag.DO)
             s1 = self.block()
-            self.match(Tag.ENDWHILE)
+            # self.match(Tag.ENDWHILE)
             while_node.init(x,s1)
             Stmt.Enclosing = savedStmt
             
@@ -96,7 +98,7 @@ class Paraser:
             Stmt.Enclosing = do_node
             self.match(Tag.REPEAT)
             s1 = self.block()
-            self.match(Tag.UNTIL)
+            # self.match(Tag.UNTIL)
             x = self.bool()
             do_node.init(s1,x)
             Stmt.Enclosing = savedStmt
@@ -125,8 +127,10 @@ class Paraser:
         if p.tag == Tag.BASIC:
             self.match(Tag.BASIC)
             return p
-        else:
+        elif p.tag == Tag.ARRAY:
             return self.dims()
+        else:
+            self.error('sytanx error')
     def dims(self):
         self.match(Tag.ARRAY)
         self.match('[')
@@ -217,6 +221,7 @@ class Paraser:
             self.move()
             x = self.bool()
             self.match(')')
+            return x
         elif self.look.tag == Tag.INTEGER:
             x = Constant(self.look,Type.Integer)
             self.move()
@@ -235,7 +240,7 @@ class Paraser:
             return x
         elif self.look.tag == Tag.ID:
             s = self.look.to_string()
-            id : Id = self.self.env.get(self.look)
+            id : Id = self.env.get(self.look)
             if id == None:
                 self.error(self.look.to_string() + 'undeclared before access')
             self.move()

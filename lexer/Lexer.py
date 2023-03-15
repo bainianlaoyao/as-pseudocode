@@ -43,6 +43,7 @@ class Lexer:
         Lexer.reserve(Type.Boolean)
     
         Lexer.reserve(Word("ARRAY" , Tag.ARRAY))
+        Lexer.reserve(Word("OF",Tag.OF))
     def readch(*char):
         if not char: # 没有传入参数
             Lexer.peek = sys.stdin.read(1)
@@ -53,7 +54,7 @@ class Lexer:
                 return False
             
             #当peek与c匹配时才会读取下一个
-            peek = ' '
+            Lexer.peek = ' '
             return True
     def scan(self):
 

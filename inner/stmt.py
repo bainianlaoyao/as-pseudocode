@@ -1,4 +1,4 @@
-from Node import *
+from inner.Node import *
 
 class Stmt(Node):
     _Null = None
@@ -6,7 +6,7 @@ class Stmt(Node):
     
     after = 0  
    
-    def gen(b,a):
+    def gen(self,b,a):
         pass
 
     @static_property
@@ -107,7 +107,7 @@ class SetElem(Stmt): #数组元素赋值
             self.error("type error")
 
     def check(p1 : Type, p2 : Type):
-        if isinstance(p1) or isinstance(p2):
+        if isinstance(p1,Array) or isinstance(p2,Array):
             return None
         elif p1 == p2:
             return p1
@@ -119,7 +119,7 @@ class SetElem(Stmt): #数组元素赋值
     def gen(self,b,a):
         s1 = self.index.reduce()
         s2 = self.expr.reduce()
-        self.emit(f"{self.array.to_string()}[{s1}] = {s2}")
+        self.emit(f"{self.array.to_string()}[{s1.gen().to_string()}] = {s2.gen().to_string()}")
 
 class Seq(Stmt):
     def __init__(self , s1 : Stmt , s2 : Stmt):
@@ -127,9 +127,9 @@ class Seq(Stmt):
         self.stmt2 = s2
     
     def gen(self,b,a):
-        if self.stmt1 == Stmt.Null:
+        if self.stmt1 == Stmt.Null or self.stmt1 == None:
             self.stmt2.gen(b,a)
-        elif self.stmt2 == Stmt.Null:
+        elif self.stmt2 == Stmt.Null or self.stmt2 == None:
             self.stmt1.gen(b,a)
         else:
             label = self.newLabel()
