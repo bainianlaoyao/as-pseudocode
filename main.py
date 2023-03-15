@@ -8,7 +8,7 @@ if __name__ == '__main__':
 
     # sys.stdin = io.StringIO(inp)
 
-    sys.stdin = open('testcase/array_test.psdc')
+    sys.stdin = open('testcase/pop_sort.psdc')
     lex = Lexer()
     parse = Paraser(lex)
     parse.program()

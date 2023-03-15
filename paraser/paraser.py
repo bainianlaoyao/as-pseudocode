@@ -128,19 +128,45 @@ class Paraser:
             self.match(Tag.BASIC)
             return p
         elif p.tag == Tag.ARRAY:
-            return self.dims()
+            self.match(Tag.ARRAY)
+            self.match('[')
+            dimss = []
+            while self.look.tag != ']':
+                dimss.append(self.look)
+                self.move()
+            
+            self.match(']')
+            self.match(Tag.OF)
+            p = self.type()
+            return self.dims(p,dimss)
         else:
             self.error('sytanx error')
-    def dims(self):
-        self.match(Tag.ARRAY)
-        self.match('[')
-        tok : Num= self.look
+    def dims(self,p : Type,dimss:list):
+        def match_NUM(tok : Token):
+            if tok.tag != Tag.INTEGER:
+                self.error('syntax error')
+        def match_douhao(tok : Token):
+            if tok.tag != ',':
+                self.error('syntax error')
+
+        type = p
+        tok : Num = dimss[-1]
+        for i in range(-1,-1-len(dimss),-1):
+            if i %2 == 1:
+                match_NUM(dimss[i])
+                p = Array(tok.value,type)
+            elif i % 2 ==0:
+                match_douhao(dimss[i])
+                tok = dimss[i+1]
+        return p        
+                
+        
         self.match(Tag.INTEGER)
         if self.look.tag == ',':
             p = self.dims(p)
-        self.match(']')
-        self.match(Tag.OF)
-        p = self.type()
+        
+        
+        
         return Array(tok.value , p)
 
     def assigh(self):
@@ -266,7 +292,7 @@ class Paraser:
             i = self.bool()
             self.match(']')
 
-            loc = Arith(Token('+' , loc,i))
+            loc = Arith(Token('+'), loc,i)
         return Access(a,loc,type)
 
 
