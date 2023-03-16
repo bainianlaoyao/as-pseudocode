@@ -1,3 +1,3 @@
 from lexer import *
 
-from inner.Stmt import *
+from inner.stmt import *
