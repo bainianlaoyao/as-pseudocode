@@ -26,6 +26,8 @@ class Expr(Node):
         return self
     def reduce(self):
         return self
+    def load(self):
+        self.op.load()
     def jumping(self,true_out,false_out):
         self.emit(Expr.emitjumps(self.to_string(),true_out,false_out))
         pass
@@ -54,7 +56,7 @@ class Op(Expr):
     def reduce(self):
         x : Expr= self.gen()
         t = Temp(self.type)
-        self.emit(t.to_string() + '=' + x.to_string())
+        x.load()
         return t
 
 class Arith(Op): #双目运算符
@@ -71,7 +73,11 @@ class Arith(Op): #双目运算符
         return Arith(self.op,self.expr1.reduce(),self.expr2.reduce())
     def to_string(self):
         return self.expr1.to_string() + self.op.to_string() + self.expr2.to_string()
-    
+    def load(self):
+        self.expr1.load()
+        self.expr2.load()
+        self.op.load()
+
 class Temp(Expr):
     count = 0
     number = 0

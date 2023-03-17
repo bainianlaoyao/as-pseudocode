@@ -20,6 +20,10 @@ class Token:
 
     def to_string(self):
         return str(self.tag)
+    def emit(self,s):
+        print(s)
+    def load(self):
+        self.emit(self.tag)
 
 class Num(Token):
     def __init__(self, v : int):
@@ -28,6 +32,8 @@ class Num(Token):
 
     def to_string(self):
         return '<INTEGER, ' + str(self.value) + '>'
+    def load(self):
+        self.emit(f"load_constant {self.value}")
 class Word(Token):
     _AND = None
     _OR = None

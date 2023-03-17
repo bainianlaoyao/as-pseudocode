@@ -88,7 +88,9 @@ class Set(Stmt):# 赋值
             self.error("type error")
 
     def gen(self,b:int , a:int):
-        self.emit(f'{self.id.to_string()} = {self.expr.gen().to_string()}')
+        self.expr.load()
+        self.emit(f"store_value {self.id.offset} ({self.id.to_string()})")
+        # self.emit(f'{self.id.to_string()} = {self.expr.gen().to_string()}')
 
     def check(p1 : Type,p2 : Type):
         if Type.numeric(p1) and Type.numeric(p2):
