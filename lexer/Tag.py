@@ -40,4 +40,7 @@ class Tag:
     BREAK =  161
     MINUS =  162
     TEMP =  163
+
     DIV =  164
+    MOD = 165
+    

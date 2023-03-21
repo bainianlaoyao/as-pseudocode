@@ -1,7 +1,7 @@
 import dis
 
 def bb(a,b):
-    a += 1
+    a =a + 1
     b = aa(a)
     a += 2
     if a + 4< 5 - 3:
@@ -14,9 +14,11 @@ def bb(a,b):
 
 
 def aa ():
-    a = 1
-    a += 2
-    bb(a,99)
-    return a
+    a = [ 0,1]
+    a[0] = 5
+    b = a[0] * 5
+    b = a[0]
+    a = []
+
 
 dis.dis(bb)

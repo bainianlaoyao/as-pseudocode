@@ -1,1 +1,6 @@
 experiment/getattr_in_function.py
+lexer/__pycache__/Lexer.cpython-310.pyc
+lexer/__pycache__/Token.cpython-310.pyc
+.gitignore
+__pycache__/Env.cpython-310.pyc
+.gitignore

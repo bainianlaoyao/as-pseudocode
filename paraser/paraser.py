@@ -135,7 +135,7 @@ class Paraser:
         if type.tag == Tag.BASIC:
             self.names.append(0)
         elif type.tag == Tag.ARRAY:
-            self.names.append([0 for i in range(type.size)])
+            self.names.append([0 for i in range(type.size + 1)])
         self.used +=1
 
     def type(self):

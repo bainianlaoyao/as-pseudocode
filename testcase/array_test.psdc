@@ -1,6 +1,6 @@
 START
 DECLARE a : ARRAY[5] OF INTEGER
-a[0] <- 5 * 5
+a[6] <- 5 * 5
 
 
  END

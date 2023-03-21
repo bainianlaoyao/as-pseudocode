@@ -6,12 +6,12 @@ as_pseudocode.egg-info/top_level.txt
 inner/Node.py
 inner/__init__.py
 inner/stmt.py
+interpreter/__init__.py
+interpreter/virtualMachine.py
 lexer/Lexer.py
 lexer/Tag.py
 lexer/Token.py
+lexer/Type.py
 lexer/__init__.py
 paraser/__init__.py
 paraser/paraser.py
-symbols/Env.py
-symbols/Symbols.py
-symbols/__init__.py
