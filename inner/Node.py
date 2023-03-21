@@ -1,10 +1,12 @@
 
 from lexer import *
-
+from Env import *
 class Node:
     lexline = 0
+    name = None
     def __init__(self):
-        self.lexline = Lexer.line  
+        self.lexline = Lexer.line
+        self.name = None  
     def error(self,msg : str):
         print(f"neer the line {self.lexline}. Error message: {msg}")
         raise Exception()
@@ -14,9 +16,19 @@ class Node:
         Node.lable += 1
         return Node.lable
     def emitLabel(self,i : int):
+        Code.emit_label(i)
         print(f"L{i}:",end = ' ')
-    def emit(self,s):
-        print(f"{s} ")
+    def emit(self,*s):
+        if len(s) == 1:
+            op = s[0]
+            Code.emit_code(op,None)
+        elif len(s) == 2:
+            op = s[0]
+            value = s[1]
+            Code.emit_code(op,value)
+        for i in s:
+            print(i,end = ' ')
+        print()
     
 class Expr(Node):
     def __init__(self,op : Token, type :Type):
@@ -34,12 +46,12 @@ class Expr(Node):
     def emitjumps(self,test : str, true_out : int,false_out : int):
         #if out == 0, mean through
         if true_out != 0 and false_out != 0:
-            self.emit(f'if {test} goto L{true_out}')
-            self.emit(f'goto L{false_out}')
+            self.emit(f'if_true_goto', true_out)
+            self.emit(f'goto',false_out)
         elif true_out != 0:
-            self.emit(f'if {test} goto L{true_out}')
+            self.emit(f'if_true_goto',true_out)
         elif false_out != 0:
-            self.emit(f'iffalse {test} goto L{false_out}')
+            self.emit(f'if_false_goto',false_out)
 
     def to_string(self):
         return self.op.to_string()
@@ -47,7 +59,8 @@ class Id(Expr):
     def __init__(self,id : Word,type : Type,offset : int):
         super().__init__(id,type)
         self.offset = offset
-
+    def load(self):
+        self.emit(f"load_id",self.offset)
 
 class Op(Expr):
     def __init__(self,tok : Token,type : Type):
@@ -76,7 +89,7 @@ class Arith(Op): #双目运算符
     def load(self):
         self.expr1.load()
         self.expr2.load()
-        self.op.load()
+        self.emit('arith_op',self.op.tag)
 
 class Temp(Expr):
     count = 0
@@ -94,25 +107,25 @@ class Constant(Expr):
             super().__init__(args[0],args[1])
         elif len(args) == 1:#num
             super().__init__(Num(args[0]), Type.Integer)
-        
+   
     _TRUE = None
     _FALSE = None
     @static_property
     def TRUE(cls):
         if cls._TRUE is None:
-            cls._TRUE = Constant(Word.TRUE,Tag.TRUE)
+            cls._TRUE = Constant(Word.TRUE,Type.Boolean)
         return cls._TRUE
     @static_property
     def FALSE(cls):
         if cls._FALSE is None:
-            cls._FALSE = Constant(Word.FALSE,Tag.FALSE)
+            cls._FALSE = Constant(Word.FALSE,Type.Boolean)
         return cls._FALSE
     
     def jumping(self, true_out, false_out):
         if self == Constant.TRUE and true_out != 0:
-            self.emit(f"goto L{true_out}")
+            self.emit(f"goto",true_out)
         elif self == Constant.FALSE and false_out != 0:
-            self.emit(f"goto L{false_out}")
+            self.emit(f"goto",false_out)
 
 class Logical(Expr):#AND OR NOT
     expr1 : Expr
@@ -173,7 +186,7 @@ class Not(Logical):
         super().__init__(tok,e1,e1)
     def jumping(self, true_out, false_out):
         label = false_out if false_out != 0 else self.newLabel()
-        self.expr1.jumping(false_out,true_out)
+        self.expr1.jumping(label,true_out)
 
     def to_string(self):
         return self.op.to_string() + self.expr1.to_string()
@@ -190,11 +203,15 @@ class Rel(Logical):
         else:
             return None
     def jumping(self, true_out, false_out):
-        a = self.expr1.reduce()
-        b = self.expr2.reduce()
+        # a = self.expr1.reduce()
+        # b = self.expr2.reduce()
 
-        test = a.to_string() + self.op.to_string() + b.to_string()
-        self.emitjumps(test,true_out,false_out)
+        self.expr1.load()
+        self.expr2.load()
+        self.emit("compare_op",self.op.tag)
+        # self.op.load()
+        # test = a.to_string() + self.op.to_string() + b.to_string()
+        self.emitjumps('',true_out,false_out)
 
 
 class Access(Op):
@@ -213,3 +230,7 @@ class Access(Op):
     def to_string(self):
         return self.array.to_string() + f'[{self.index.to_string()}]'
     
+    def load(self):
+        self.array.load()
+        self.index.load()
+        self.emit('load_subscr')

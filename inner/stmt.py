@@ -48,7 +48,7 @@ class Else(If):
         self.expr.jumping(0,label2)
         self.emitLabel(label1)
         self.stmt1.gen(label1,a)
-        self.emit(f"goto L{a}")
+        self.emit(f"goto", a)
 
         self.emitLabel(label2)
         self.stmt2.gen(label2,a)
@@ -65,7 +65,7 @@ class While(Stmt):
         label = self.newLabel()
         self.emitLabel(label)
         self.stmt.gen(label,b)
-        self.emit(f"goto L{b}" )
+        self.emit(f"goto", b )
 
 class Do(Stmt):
     def init(self,s : Stmt, x : Expr):
@@ -89,7 +89,7 @@ class Set(Stmt):# 赋值
 
     def gen(self,b:int , a:int):
         self.expr.load()
-        self.emit(f"store_value {self.id.offset} ({self.id.to_string()})")
+        self.emit(f"store_id",self.id.offset)
         # self.emit(f'{self.id.to_string()} = {self.expr.gen().to_string()}')
 
     def check(p1 : Type,p2 : Type):
@@ -113,15 +113,26 @@ class SetElem(Stmt): #数组元素赋值
             return None
         elif p1 == p2:
             return p1
-        elif Type.numeric(p1) and Type.numeric(p2):
+        elif Type.numeric(p1) and  Type.numeric(p2):
             return p1
         else:
             return None
         
     def gen(self,b,a):
-        s1 = self.index.reduce()
-        s2 = self.expr.reduce()
-        self.emit(f"{self.array.to_string()}[{s1.gen().to_string()}] = {s2.gen().to_string()}")
+        # s1 = self.array.reduce()
+        # s2 = self.expr.reduce() 
+
+        # self.emit(f"{self.array.to_string()}[{s1.gen().to_string()}] = {s2.gen().to_string()}")
+        s2 = self.expr.load()
+        self.array.load()
+        s1 = self.index.load()
+        self.emit('store_subscr')
+    def load(self,b,a):
+        #先得值，后取值
+        s2 = self.expr.load()
+        self.array.load()
+        s1 = self.index.load()
+        self.emit('store_subscr')
 
 class Seq(Stmt):
     def __init__(self , s1 : Stmt , s2 : Stmt):
@@ -147,7 +158,7 @@ class Break(Stmt):
         self.stmt = Stmt.Enclosing
 
     def gen(self):
-        self.emit(f"goto L{self.stmt.after}")
+        self.emit(f"goto",self.stmt.after)
 
 
 

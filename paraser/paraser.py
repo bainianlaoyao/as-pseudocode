@@ -8,16 +8,24 @@ class Paraser:
     env : Env  #符号表
     used : int #用于变量声明的存储位置
     lex : Lexer ##词法分析器
+
+    funcs : defaultdict #存储各个代码块
+    name : str #存储当前block的name
+    prev : str #存储调用者的name
+
     def __init__(self,lex : Lexer):
         self.lex = lex
         self.move()
         self.env = Env()
         self.used = 0
-        
+        self.names = []
+        # self.funcs = defaultdict()
+        # self.name = None
+        # self.prev = None
     def move(self):
         
         self.look = self.lex.scan()
-        print(self.look.to_string())
+        # print(self.look.to_string()) 语法分析过程输出接口
         
     def error(self,msg : str):
         print(f"neer the line {self.lex.line}. Error message: {msg}")
@@ -32,7 +40,9 @@ class Paraser:
 
     #大的要来力
     def program(self):
-        self.match(Tag.START)        
+        self.match(Tag.START) 
+        # self.name = '__main__'  
+        # self.funcs[self.name] = Code(self.name)     
         s : Stmt = self.block()
         begin = s.newLabel()
         after = s.newLabel()
@@ -41,17 +51,19 @@ class Paraser:
         s.gen(begin,after)
         s.emitLabel(after)
         self.match(Tag.END)
+        print(self.env.gen_names())
+        return Code.compile_code(),self.names #[None for i in range(self.used)]
 
 
     def block(self):
 
-
-        self.env.push()
+        #todo：修改各个stmts的block调用为stmts
+        # self.env.push()
         s = self.stmts()
         if self.look.tag in [Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL]:
             self.move()
         
-        self.env.pop()
+        # self.env.pop()
         return s
     
     def stmts(self):
@@ -120,6 +132,10 @@ class Paraser:
         type = self.type()
         id = Id(tok,type,self.used)
         self.env.put(tok,id)
+        if type.tag == Tag.BASIC:
+            self.names.append(0)
+        elif type.tag == Tag.ARRAY:
+            self.names.append([0 for i in range(type.size)])
         self.used +=1
 
     def type(self):
@@ -138,6 +154,7 @@ class Paraser:
             self.match(']')
             self.match(Tag.OF)
             p = self.type()
+
             return self.dims(p,dimss)
         else:
             self.error('sytanx error')
@@ -154,6 +171,7 @@ class Paraser:
         for i in range(-1,-1-len(dimss),-1):
             if i %2 == 1:
                 match_NUM(dimss[i])
+                #todo:增加多维数组长度支持
                 p = Array(tok.value,type)
             elif i % 2 ==0:
                 match_douhao(dimss[i])

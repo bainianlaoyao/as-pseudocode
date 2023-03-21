@@ -20,6 +20,9 @@ class Lexer:
         Lexer.reserve(Word('THEN',Tag.THEN))
         Lexer.reserve(Word('ELSE', Tag.ELSE))
         Lexer.reserve(Word('ENDIF', Tag.ENDIF))
+        Lexer.reserve(Word("AND" , Tag.AND))
+        Lexer.reserve(Word("OR" , Tag.OR))
+        Lexer.reserve(Word("NOT", Tag.NOT))
         
 
         Lexer.reserve(Word('WHILE',Tag.WHILE))

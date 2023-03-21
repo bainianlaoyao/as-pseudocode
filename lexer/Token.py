@@ -1,5 +1,5 @@
 from lexer.Tag import *
-
+from Env import *
 
 class static_property:#用来在定义类属性为类的实例
     def __init__(self, getter):
@@ -20,8 +20,17 @@ class Token:
 
     def to_string(self):
         return str(self.tag)
-    def emit(self,s):
-        print(s)
+    def emit(self,*s):
+        if len(s) == 1:
+            op = s[0]
+            Code.emit_code(op,None)
+        elif len(s) == 2:
+            op = s[0]
+            value = s[1]
+            Code.emit_code(op,value)
+        for i in s:
+            print(i,end = ' ')
+        print()
     def load(self):
         self.emit(self.tag)
 
@@ -33,7 +42,7 @@ class Num(Token):
     def to_string(self):
         return '<INTEGER, ' + str(self.value) + '>'
     def load(self):
-        self.emit(f"load_constant {self.value}")
+        self.emit(f"load_constant",self.value)
 class Word(Token):
     _AND = None
     _OR = None
@@ -54,6 +63,8 @@ class Word(Token):
     def to_string(self):
         return f"<{self.lexeme},{self.tag}>"
 
+    def load(self):
+        self.emit(f"compare {self.tag}({self.lexeme})")
     
     @static_property
     def AND(cls):
