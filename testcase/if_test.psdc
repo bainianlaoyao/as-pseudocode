@@ -1,8 +1,11 @@
 START
 DECLARE a : INTEGER
-
-
-IF a<= 5 OR a>=10 THEN
-a <- 5
+DECLARE b : INTEGER
+b <- 10
+IF b > 10 THEN
+    a <- 5
+ELSE
+    a<-6
 ENDIF
+OUTPUT a
 END

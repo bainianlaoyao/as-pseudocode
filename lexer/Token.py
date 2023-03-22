@@ -38,11 +38,22 @@ class Num(Token):
     def __init__(self, v : int):
         super().__init__(Tag.INTEGER)
         self.value = v
+        self.type = Tag.BASIC
 
     def to_string(self):
         return '<INTEGER, ' + str(self.value) + '>'
     def load(self):
         self.emit(f"load_constant",self.value)
+
+class Real(Token):
+    def __init__(self,value : float):
+        self.value = value
+        super().__init__(Tag.REAL)
+    def to_string(self):
+        return f"<REAL, {self.value}"
+    def load(self):
+        self.emit(f"load_constant",self.value)
+
 class Word(Token):
     _AND = None
     _OR = None
@@ -122,9 +133,3 @@ class Word(Token):
             cls._ARROW = Word('<-',Tag.ARROW)
         return cls._ARROW
 
-class Real(Token):
-    def __init__(self,value : float):
-        self.value = value
-        super().__init__(Tag.REAL)
-    def to_string(self):
-        return f"<REAL, {self.value}"

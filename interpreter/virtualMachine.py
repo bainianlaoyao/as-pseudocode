@@ -79,8 +79,8 @@ class VirtualMachine:
 
         '*': operator.mul,
         'DIVIDE':   getattr(operator, 'div', lambda x, y: None),
-        'FLOOR_DIVIDE': operator.floordiv,
-        'TRUE_DIVIDE':  operator.truediv,
+        '/': operator.floordiv,
+        Tag.DIV:  operator.truediv,
         Tag.MOD:   operator.mod,
         '+':      operator.add,
         '-': operator.sub,
@@ -107,11 +107,12 @@ class VirtualMachine:
     
     def load_subscr(self):
         name,index = self.popn(2)
-        self.push(name[index])
+        self.push(name[int(index)])
 
     def store_subscr(self):
         val,name,index = self.popn(3)
-        name[index] = val
+        
+        name[int(index)] = val
 
     def output(self):
         v = self.pop()

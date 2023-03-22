@@ -62,9 +62,10 @@ class Type(Word):
 class Array(Type):
     of = None
     size = None
-    def __init__(self, sz : int,p : Type):
+    def __init__(self, sz : int,shape : list,p : Type):
         super().__init__('[]' , Tag.ARRAY,sz)
         self.size = sz
+        self.shape = shape
         self.of = p
     def to_string(self):
         return '[' + str(self.size) + ']' + self.of.to_string()

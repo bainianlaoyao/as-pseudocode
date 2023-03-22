@@ -4,3 +4,4 @@ lexer/__pycache__/Token.cpython-310.pyc
 .gitignore
 __pycache__/Env.cpython-310.pyc
 .gitignore
+main.py

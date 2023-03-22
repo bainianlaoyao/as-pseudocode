@@ -60,14 +60,15 @@ class Paraser:
         #todo：修改各个stmts的block调用为stmts
         # self.env.push()
         s = self.stmts()
-        if self.look.tag in [Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL]:
-            self.move()
+        if self.look.tag in [Tag.ENDIF,Tag.ELSE,Tag.ENDWHILE,Tag.UNTIL]:
+            # self.move()
+            pass
         
         # self.env.pop()
         return s
     
     def stmts(self):
-        if self.look.tag in [Tag.END,Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL]:
+        if self.look.tag in [Tag.END,Tag.ELSE,Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL]:
             return Stmt.Null
         else:
             return Seq(self.stmt(),self.stmts())
@@ -84,10 +85,12 @@ class Paraser:
             self.match(Tag.IF)
             x = self.bool()
             self.match(Tag.THEN)
-            s1 : Stmt = self.block()
+            s1 : Stmt = self.stmts()
             if self.look.tag != Tag.ELSE:
+                self.match(Tag.ENDIF)
                 return If(x,s1)
-            s2 = self.block()
+            self.match(Tag.ELSE)
+            s2 = self.stmts()
             self.match(Tag.ENDIF)
             return Else(x,s1,s2)
         elif t == Tag.WHILE:
@@ -98,8 +101,8 @@ class Paraser:
             self.match(Tag.WHILE)
             x = self.bool()
             self.match(Tag.DO)
-            s1 = self.block()
-            # self.match(Tag.ENDWHILE)
+            s1 = self.stmts()
+            self.match(Tag.ENDWHILE)
             while_node.init(x,s1)
             Stmt.Enclosing = savedStmt
             
@@ -109,8 +112,8 @@ class Paraser:
             savedStmt = Stmt.Enclosing
             Stmt.Enclosing = do_node
             self.match(Tag.REPEAT)
-            s1 = self.block()
-            # self.match(Tag.UNTIL)
+            s1 = self.stmts()
+            self.match(Tag.UNTIL)
             x = self.bool()
             do_node.init(s1,x)
             Stmt.Enclosing = savedStmt
@@ -121,6 +124,10 @@ class Paraser:
             return Break()
         elif t == Tag.DECLARE:
             self.decl()
+        elif t == Tag.OUTPUT:
+            self.match(Tag.OUTPUT)
+            x = self.bool()
+            return Output(x)
         else:
             return self.assigh()
         
@@ -168,14 +175,18 @@ class Paraser:
 
         type = p
         tok : Num = dimss[-1]
+        length = 1
+        shape = []
         for i in range(-1,-1-len(dimss),-1):
             if i %2 == 1:
                 match_NUM(dimss[i])
                 #todo:增加多维数组长度支持
-                p = Array(tok.value,type)
+                length *= tok.value
+                shape.append(length)
             elif i % 2 ==0:
                 match_douhao(dimss[i])
                 tok = dimss[i+1]
+        p = Array(length,shape,type)
         return p        
                 
         
@@ -294,23 +305,36 @@ class Paraser:
         
     def offset(self, a : Id) -> Access:
         i : Expr
-        w : Expr
-        t1 : Expr
-        t2 : Expr
         loc : Expr #继承id
         type  = a.type
-        self.match('[')
-        i = self.bool()
-        self.match(']')
+        shape = type.shape
+        size = type.size
+        # self.match('[')
+        # i = self.bool()
+        # self.match(']')
 
         type = type.of 
-        loc = i
+        indices = []    
+
         while self.look.tag == '[':
             self.match('[')
             i = self.bool()
             self.match(']')
-
-            loc = Arith(Token('+'), loc,i)
-        return Access(a,loc,type)
+            indices.append(i)
+        
+        if len(indices) != len(shape):
+            self.error("Number of indices does not match number of dimensions")
+        index = Constant(0)
+        for i in range(len(indices)):
+            # if indices[i] >= shape[i]:
+            #     raise IndexError("Index out of range")
+            if i < len(indices)-1:
+                t1 = Arith(Token('*') , indices[i] , Constant(size))
+                t2 = Arith(Token(Tag.DIV),t1,Constant(shape[i+1]))
+            else:
+                t2 = indices[i]
+            index = Arith(Token('+' ), index , t2)
+            # index += indices[i] * size // self.shape[i+1] if i < len(indices)-1 else indices[i]
+        return Access(a,index,type)
 
 
