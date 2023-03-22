@@ -21,8 +21,7 @@ class VirtualMachine:
             else:
                 code_fn(v)
             
-        print(self.names)
-        print("end")
+        
             
             
     def top(self):
@@ -114,4 +113,6 @@ class VirtualMachine:
         val,name,index = self.popn(3)
         name[index] = val
 
-    
+    def output(self):
+        v = self.pop()
+        print(v,end = ' ')

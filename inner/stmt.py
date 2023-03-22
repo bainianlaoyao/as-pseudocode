@@ -21,6 +21,12 @@ class Stmt(Node):
             cls._Enclosing = Stmt.Null
         return cls._Enclosing
 
+class Output(Stmt):
+    def __init__(self,x : Expr):
+        self.expr = x
+    def gen(self,b,a):
+        self.expr.load()
+        self.emit('output')
 class If(Stmt):
     def __init__(self,x : Expr, s : Stmt):
         self.expr = x

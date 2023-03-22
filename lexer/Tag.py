@@ -43,4 +43,5 @@ class Tag:
 
     DIV =  164
     MOD = 165
-    
+
+    OUTPUT = 166
