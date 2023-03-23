@@ -9,7 +9,7 @@ class VirtualMachine:
         self.stack = []
 
     def run_code(self):
-        
+        print("actual print during code run:")
         while self.pc < len(self.code):
             op,v = self.code[self.pc]
             code_fn = getattr(self, op, None)
@@ -76,7 +76,7 @@ class VirtualMachine:
         self.push(self.compare_operators[op](a,b))
 
     arith_operators = {
-
+        '&' : operator.add,
         '*': operator.mul,
         'DIVIDE':   getattr(operator, 'div', lambda x, y: None),
         '/': operator.floordiv,
@@ -116,4 +116,4 @@ class VirtualMachine:
 
     def output(self):
         v = self.pop()
-        print(v,end = ' ')
+        print(v,end = '')

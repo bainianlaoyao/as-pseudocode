@@ -1,0 +1,8 @@
+START
+DECLARE a : STRING
+DECLARE b : STRING
+b<-"122\n"
+a <-"234\n"
+OUTPUT b
+OUTPUT a
+END

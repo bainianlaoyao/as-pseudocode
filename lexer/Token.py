@@ -29,6 +29,8 @@ class Token:
             value = s[1]
             Code.emit_code(op,value)
         for i in s:
+            if isinstance(i,str):
+                i = repr(i)
             print(i,end = ' ')
         print()
     def load(self):
@@ -54,6 +56,12 @@ class Real(Token):
     def load(self):
         self.emit(f"load_constant",self.value)
 
+class String(Token):
+    def __init__(self, value : str):
+        self.value = value
+        super().__init__(Tag.STRING)
+    def load(self):
+        self.emit("load_constant",self.value)
 class Word(Token):
     _AND = None
     _OR = None

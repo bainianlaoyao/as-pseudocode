@@ -285,6 +285,10 @@ class Paraser:
             x = Constant(self.look,Type.Real)
             self.move()
             return x
+        elif self.look.tag == Tag.STRING:
+            x = Constant(self.look,Type.String)
+            self.move()
+            return x
         elif self.look.tag == Tag.TRUE:
             x = Constant.TRUE
             self.move()

@@ -97,6 +97,19 @@ class Lexer:
             else:
                 return Token('!')
             
+        #string 
+        if Lexer.peek == '\"':
+            value = ''
+            Lexer.readch()
+            value = value + Lexer.peek
+            while not Lexer.readch('\"'):
+                if Lexer.peek == '\\':
+                    Lexer.readch()
+                    if Lexer.peek == 'n':
+                        Lexer.peek = '\n'
+                value = value + Lexer.peek
+            return String(value)
+
         #digit
         if Lexer.peek.isdigit():
             value = 0

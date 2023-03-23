@@ -103,6 +103,8 @@ class Set(Stmt):# 赋值
             return p1
         elif p1 == p2 == Type.Boolean:
             return p1
+        elif p1 == p2 == Type.String:
+            return p1
         else:
             return None
     

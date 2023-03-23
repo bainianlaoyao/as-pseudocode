@@ -26,6 +26,7 @@ ENDWHILE
 i <- 1
 WHILE i <=5 DO
     OUTPUT a[i]
+    OUTPUT " "
     i<-i+1
 ENDWHILE
 END
