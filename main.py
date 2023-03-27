@@ -10,7 +10,7 @@ if len(sys.argv) == 2:
         print(f"excuting {sys.argv[-1]}...")
         sys.stdin = open(sys.argv[-1])
 else:
-    sys.stdin = open('testcase/string_test.psdc')
+    sys.stdin = open('testcase/mid.psdc')
 lex = Lexer()
 print("dev message:")
 parse = Paraser(lex)

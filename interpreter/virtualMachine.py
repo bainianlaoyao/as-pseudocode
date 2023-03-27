@@ -117,3 +117,7 @@ class VirtualMachine:
     def output(self):
         v = self.pop()
         print(v,end = '')
+
+    def MID(self):
+        s,i,l = self.popn(3)
+        self.push(s[i-1:i-1+l])

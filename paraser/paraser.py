@@ -306,6 +306,26 @@ class Paraser:
             if self.look.tag != '[':
                 return id
             return self.offset(id)
+        elif self.look.tag == Tag.MID:
+            args = []
+            op = self.look
+            self.move()
+            self.match('(')
+            a1 = self.bool()
+            if a1.type == Type.String:
+                args.append(a1)
+            else:
+                self.error("type error")
+            self.match(',')
+            a2 = self.bool()
+            self.match(',')
+            a3 = self.bool()
+            self.match(')')
+            if a2.type == a3.type == Type.Integer:
+                args.append(a2)
+                args.append(a3)
+            
+            return BuiltIn(op,Type.String,args)
         
     def offset(self, a : Id) -> Access:
         i : Expr

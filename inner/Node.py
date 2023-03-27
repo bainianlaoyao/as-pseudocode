@@ -55,6 +55,17 @@ class Expr(Node):
 
     def to_string(self):
         return self.op.to_string()
+    
+class BuiltIn(Expr):
+    def __init__(self,op : Token,type : Type,args):
+        self.args = args
+        super().__init__(op,type)
+    def load(self):
+        for i in self.args:
+            i.load()
+        self.emit(self.op.lexeme)
+
+
 class Id(Expr):
     def __init__(self,id : Word,type : Type,offset : int):
         super().__init__(id,type)

@@ -45,3 +45,5 @@ class Tag:
     MOD = 165
 
     OUTPUT = 166
+
+    MID = 167

@@ -49,6 +49,7 @@ class Lexer:
     
         Lexer.reserve(Word("ARRAY" , Tag.ARRAY))
         Lexer.reserve(Word("OF",Tag.OF))
+        Lexer.reserve(Word("MID" , Tag.MID))
     def readch(*char):
         if not char: # 没有传入参数
             Lexer.peek = sys.stdin.read(1)
