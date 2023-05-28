@@ -4,9 +4,9 @@ from collections import defaultdict
 
 class Env:
     table : List[DefaultDict] = []
-    
+    names : List[str] = []
     def __init__(self):
-        self.table = [defaultdict()]
+        self.push('main')
     def put(self,w, i ):
         self.table[-1][w.lexeme] = i
     def get(self,w):
@@ -17,12 +17,14 @@ class Env:
         else:
             return None
         
-    def push(self,*env : defaultdict):
+    def push(self,name,*env : defaultdict):
+        self.names.append(name)
         if env:
             self.table.append(env[0])
         else:
             self.table.append(defaultdict())
     def pop(self):
+        self.names.pop()
         self.table.pop()
 
     def gen_names(self):
@@ -31,25 +33,29 @@ class Env:
             n.append(v)
         return n
 
+class Frame:
+    def __init__(self):
+        self.code = []
+        self.names = []
+        self.labels = defaultdict(int)
+    def emit_code(self,op,v):
+        self.code.append([op,v])
+    def emit_label(self,i):
+        self.labels[i] = len(self.code)
+    def compile_code(self):
+        for i in range(len(self.code)):
+            if self.code[i][0][-4:] == 'goto': # test if op is goto
+                self.code[i][1] = self.labels[self.code[i][1]] #replace label to real line
 
 class Code:
-    code = []
-    labels = defaultdict(list)
-    names = []
-    def __init__(self,name):
-        self.name = name
-        self.code = []
-        self.label = defaultdict(list)
+    frames = defaultdict(Frame)
+    names = Env.names
     
     def emit_code(op:str,v):
-        Code.code.append([op,v])
+        Code.frames[Code.names[-1]].emit_code(op,v)
     def emit_label(i : int):
-        index = len(Code.code)
-        Code.labels[i]=index
-    
-    def compile_code():
-        for i in range(len(Code.code)):
-            if Code.code[i][0][-4:] == 'goto':
-                Code.code[i][1] = Code.labels[Code.code[i][1]]
+        Code.frames[Code.names[-1]].emit_label(i)
 
-        return Code.code
+    def compile_code():
+        for i in Code.frames.values():
+            i.compile_code()
