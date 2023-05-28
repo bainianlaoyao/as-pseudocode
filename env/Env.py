@@ -1,5 +1,6 @@
 from typing import List, DefaultDict
 from collections import defaultdict
+from lexer.Tag import *
 
 
 class Env:
@@ -37,6 +38,7 @@ class Frame:
     def __init__(self):
         self.code = []
         self.names = []
+        self.used = 0
         self.labels = defaultdict(int)
     def emit_code(self,op,v):
         self.code.append([op,v])
@@ -55,7 +57,13 @@ class Code:
         Code.frames[Code.names[-1]].emit_code(op,v)
     def emit_label(i : int):
         Code.frames[Code.names[-1]].emit_label(i)
-
+    def add_names(type):
+        if type.tag == Tag.BASIC:
+            Code.frames[Code.names[-1]].names.append(0)
+            Code.frames[Code.names[-1]].used += 1
+        elif type.tag == Tag.ARRAY:
+            Code.frames[Code.names[-1]].names.append([0 for i in range(type.size + 1)])
+            Code.frames[Code.names[-1]].used += 1
     def compile_code():
         for i in Code.frames.values():
             i.compile_code()

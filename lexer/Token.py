@@ -1,5 +1,5 @@
 from lexer.Tag import *
-from Env import *
+from env import *
 
 class static_property:#用来在定义类属性为类的实例
     def __init__(self, getter):
@@ -28,11 +28,11 @@ class Token:
             op = s[0]
             value = s[1]
             Code.emit_code(op,value)
-        for i in s:
-            if isinstance(i,str):
-                i = repr(i)
-            print(i,end = ' ')
-        print()
+        # for i in s:
+        #     if isinstance(i,str):
+        #         i = repr(i)
+        #     print(i,end = ' ')
+        # print()
     def load(self):
         self.emit(self.tag)
 
