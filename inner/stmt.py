@@ -21,6 +21,19 @@ class Stmt(Node):
             cls._Enclosing = Stmt.Null
         return cls._Enclosing
 
+class Return(Stmt):
+    def __init__(self,x : Expr):
+        self.expr= x
+    def gen(self,b,a):
+        self.expr.load()
+        self.emit('return')
+# class FUNCTION(Stmt):
+#     def __init__(self,name : String,args :List[Id],stmt : Stmt):
+#         self.name = name
+#         self.args = args
+#         self.stmt = stmt
+#     def gen(self,b,a):
+#         self.stmt.gen(b,a)#ing~
 class Output(Stmt):
     def __init__(self,x : Expr):
         self.expr = x
@@ -95,7 +108,12 @@ class Set(Stmt):# 赋值
 
     def gen(self,b:int , a:int):
         self.expr.load()
-        self.emit(f"store_id",self.id.offset)
+        if self.id.scope == 1:
+            op = "store_global"
+        else:
+            op = "store_local"
+        self.emit(op, self.id.offset)
+        # self.emit(f"store_id",self.id.offset)
         # self.emit(f'{self.id.to_string()} = {self.expr.gen().to_string()}')
 
     def check(p1 : Type,p2 : Type):
@@ -127,14 +145,14 @@ class SetElem(Stmt): #数组元素赋值
             return None
         
     def gen(self,b,a):
-        # s1 = self.array.reduce()
-        # s2 = self.expr.reduce() 
-
-        # self.emit(f"{self.array.to_string()}[{s1.gen().to_string()}] = {s2.gen().to_string()}")
+        if self.array.scope == 1:
+            op = 'store_subscr_global'
+        else:
+            op = 'store_subscr_local'
         s2 = self.expr.load()
         self.array.load()
         s1 = self.index.load()
-        self.emit('store_subscr')
+        self.emit(op)
     def load(self,b,a):
         #先得值，后取值
         s2 = self.expr.load()

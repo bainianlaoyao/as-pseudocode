@@ -13,7 +13,6 @@ class Lexer:
         Lexer.words[word.lexeme] = word
     def __init__(self):
         #保存保留字
-        Lexer.reserve(Word('OUTPUT',Tag.OUTPUT))
 
         Lexer.reserve(Word('START',Tag.START))
         Lexer.reserve(Word('END',Tag.END))
@@ -50,6 +49,15 @@ class Lexer:
         Lexer.reserve(Word("ARRAY" , Tag.ARRAY))
         Lexer.reserve(Word("OF",Tag.OF))
         Lexer.reserve(Word("MID" , Tag.MID))
+        Lexer.reserve(Word('OUTPUT',Tag.OUTPUT))
+
+        Lexer.reserve(Word("FUNCTION" , Tag.FUNCTION))
+        Lexer.reserve(Word("ENDFUNCTION" , Tag.ENDFUNCTION))
+        Lexer.reserve(Word("PROCEDURE", Tag.PROCEDURE))
+        Lexer.reserve(Word("ENDPROCEDURE", Tag.ENDPROCEDURE))
+        Lexer.reserve(Word("RETURNS", Tag.RETURNS))
+        Lexer.reserve(Word("RETURN", Tag.RETURN))
+
     def readch(*char):
         if not char: # 没有传入参数
             Lexer.peek = sys.stdin.read(1)
@@ -63,17 +71,14 @@ class Lexer:
             Lexer.peek = ' '
             return True
     def scan(self):
-
         #filter of space and \n\t char
-        flag = True
-        while(flag):
+        while(True):
             if Lexer.peek not in[' ','\t','\n']:
                 break
             elif Lexer.peek == '\n':
                 Lexer.line += 1
             Lexer.readch()
         
-        #can't use switch to be simplify, so use if-elif
         if Lexer.peek == '<':       #<- or <= or <
             Lexer.readch()
             next = Lexer.peek
@@ -154,7 +159,7 @@ if __name__ == '__main__':
 
     print('code : \n' + inp)
     for i in range(100):
-        a = Lexer.scan()
+        a = Lexer().scan()
         print(a.to_string(),end=' ')
         
 

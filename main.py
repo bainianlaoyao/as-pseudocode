@@ -10,14 +10,11 @@ if len(sys.argv) == 2:
         print(f"excuting {sys.argv[-1]}...")
         sys.stdin = open(sys.argv[-1])
 else:
-    sys.stdin = open('testcase/func_test.psdc')
+    sys.stdin = open('testcase/func_scope.psdc')
 lex = Lexer()
 parse = Paraser(lex)
 parse.program()
 
 vm = VirtualMachine(a,n)
 
-# for i in a:
-#     print(i)
-# print(n)
 vm.run_code()

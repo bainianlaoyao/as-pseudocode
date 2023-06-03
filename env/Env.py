@@ -6,8 +6,9 @@ from lexer.Tag import *
 class Env:
     table : List[DefaultDict] = []
     names : List[str] = []
+    frames_type : List[int] = [] #0 mian; 1 function; 2 procedure
     def __init__(self):
-        self.push('main')
+        self.push('main',0)
     def put(self,w, i ):
         self.table[-1][w.lexeme] = i
     def get(self,w):
@@ -17,9 +18,13 @@ class Env:
                 return found
         else:
             return None
-        
-    def push(self,name,*env : defaultdict):
+    def get_scope(self):
+        return len(self.table)
+    def get_used(self):
+        return Code.frames[Code.names[-1]].used
+    def push(self,name : str,frame_type : int,*env : defaultdict):
         self.names.append(name)
+        self.frames_type.append(frame_type)
         if env:
             self.table.append(env[0])
         else:
@@ -27,6 +32,7 @@ class Env:
     def pop(self):
         self.names.pop()
         self.table.pop()
+        self.frames_type.pop()
 
     def gen_names(self):
         n = []
@@ -58,12 +64,12 @@ class Code:
     def emit_label(i : int):
         Code.frames[Code.names[-1]].emit_label(i)
     def add_names(type):
+        Code.frames[Code.names[-1]].used += 1
         if type.tag == Tag.BASIC:
-            Code.frames[Code.names[-1]].names.append(0)
-            Code.frames[Code.names[-1]].used += 1
+            Code.frames[Code.names[-1]].names.append(0)   
         elif type.tag == Tag.ARRAY:
             Code.frames[Code.names[-1]].names.append([0 for i in range(type.size + 1)])
-            Code.frames[Code.names[-1]].used += 1
+            
     def compile_code():
         for i in Code.frames.values():
             i.compile_code()

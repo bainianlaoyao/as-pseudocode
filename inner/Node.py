@@ -1,15 +1,17 @@
 
 from lexer import *
-from Env import *
+import sys
+
 class Node:
-    lexline = 0
+    lexline = -1
     name = None
     def __init__(self):
         self.lexline = Lexer.line
         self.name = None  
     def error(self,msg : str):
         print(f"neer the line {self.lexline}. Error message: {msg}")
-        raise Exception()
+        sys.exit(0)
+
 
     lable = 0
     def newLabel(self):
@@ -17,7 +19,7 @@ class Node:
         return Node.lable
     def emitLabel(self,i : int):
         Code.emit_label(i)
-        print(f"L{i}:",end = ' ')
+        #print(f"L{i}:",end = ' ')
     def emit(self,*s):
         if len(s) == 1:
             op = s[0]
@@ -26,12 +28,13 @@ class Node:
             op = s[0]
             value = s[1]
             Code.emit_code(op,value)
-        for i in s:
-            print(i,end = ' ')
-        print()
+        #for i in s:
+            #print(i,end = ' ')
+        #print()
     
 class Expr(Node):
     def __init__(self,op : Token, type :Type):
+        super().__init__()
         self.op = op
         self.type = type
     def gen(self):
@@ -67,11 +70,16 @@ class BuiltIn(Expr):
 
 
 class Id(Expr):
-    def __init__(self,id : Word,type : Type,offset : int):
+    def __init__(self,id : Word,type : Type,offset : int,scope : int):
         super().__init__(id,type)
         self.offset = offset
+        self.scope = scope
     def load(self):
-        self.emit(f"load_id",self.offset)
+        if self.scope == 1:#global
+            op = 'load_id_global'
+        else:
+            op = 'load_id_local'
+        self.emit(op,self.offset)
 
 class Op(Expr):
     def __init__(self,tok : Token,type : Type):
@@ -232,7 +240,7 @@ class Access(Op):
         super().__init__(Word('[]' , Tag.ARRAY) , p)
         self.array = a
         self.index = i
-
+    
     def gen(self):
         return Access(self.array,self.index.reduce(),self.type)
     def jumping(self,t,f):
@@ -242,6 +250,10 @@ class Access(Op):
         return self.array.to_string() + f'[{self.index.to_string()}]'
     
     def load(self):
+        if self.scope == 1:
+            op = 'load_subscr_global'
+        else:
+            op = 'load_subscr_local'
         self.array.load()
         self.index.load()
-        self.emit('load_subscr')
+        self.emit(op)

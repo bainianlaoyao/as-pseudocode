@@ -9,7 +9,7 @@ class Type(Word):
     _Char = None
     _Boolean = None
     _String = None
-
+    
 
     def __init__(self, lexeme : str, tag : int,w:int):
         super().__init__(lexeme,tag)

@@ -1,7 +1,7 @@
 from inner import *
 from lexer import *
-from Env import *
-
+from env.Env import *
+import sys
 
 class Paraser:
     look:Token #向前看符号
@@ -18,18 +18,12 @@ class Paraser:
         self.move()
         self.env = Env()
         self.used = 0
-        self.names = []
-        # self.funcs = defaultdict()
-        # self.name = None
-        # self.prev = None
     def move(self):
-        
         self.look = self.lex.scan()
-        # print(self.look.to_string()) 语法分析过程输出接口
-        
+
     def error(self,msg : str):
         print(f"neer the line {self.lex.line}. Error message: {msg}")
-        raise Exception()
+        sys.exit(0)
     
     def match(self,tag : int):
         if self.look.tag == tag:
@@ -43,7 +37,7 @@ class Paraser:
         self.match(Tag.START) 
         # self.name = '__main__'  
         # self.funcs[self.name] = Code(self.name)     
-        s : Stmt = self.block()
+        s : Stmt = self.stmts()
         begin = s.newLabel()
         after = s.newLabel()
 
@@ -51,24 +45,25 @@ class Paraser:
         s.gen(begin,after)
         s.emitLabel(after)
         self.match(Tag.END)
-        print(self.env.gen_names())
-        return Code.compile_code(),self.names #[None for i in range(self.used)]
+        #print(self.env.gen_names())
+        # return Code.compile_code(),self.names #[None for i in range(self.used)]
 
 
-    def block(self):
+    # def block(self):
 
-        #todo：修改各个stmts的block调用为stmts
-        # self.env.push()
-        s = self.stmts()
-        if self.look.tag in [Tag.ENDIF,Tag.ELSE,Tag.ENDWHILE,Tag.UNTIL]:
-            # self.move()
-            pass
+    #     #todo：修改各个stmts的block调用为stmts
+    #     # self.env.push()
+    #     s = self.stmts()
+    #     if self.look.tag in [Tag.ENDIF,Tag.ELSE,Tag.ENDWHILE,Tag.UNTIL]:
+    #         # self.move()
+    #         pass
         
-        # self.env.pop()
-        return s
+    #     # self.env.pop()
+    #     return s
+    
     
     def stmts(self):
-        if self.look.tag in [Tag.END,Tag.ELSE,Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL]:
+        if self.look.tag in [Tag.END,Tag.ELSE,Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL,Tag.ENDFUNCTION,Tag.ENDPROCEDURE]:
             return Stmt.Null
         else:
             return Seq(self.stmt(),self.stmts())
@@ -122,29 +117,71 @@ class Paraser:
         elif t == Tag.BREAK:
             self.match(Tag.BREAK)
             return Break()
-        elif t == Tag.DECLARE:
+        elif t in [Tag.DECLARE, Tag.FUNCTION,Tag.PROCEDURE]:
             self.decl()
         elif t == Tag.OUTPUT:
             self.match(Tag.OUTPUT)
             x = self.bool()
             return Output(x)
+        elif t == Tag.RETURN:
+            if self.env.frames_type[-1] != 1:
+                self.error("RETURN can only exist in FUNCTION block")
+            self.match(Tag.RETURN)
+            x : Expr = self.bool()
+            return Return(x)
         else:
             return self.assigh()
         
-    def decl(self):
-        self.match(Tag.DECLARE)
-        tok = self.look
-        self.match(Tag.ID)
-        self.match(':')
-        type = self.type()
-        id = Id(tok,type,self.used)
-        self.env.put(tok,id)
-        if type.tag == Tag.BASIC:
-            self.names.append(0)
-        elif type.tag == Tag.ARRAY:
-            self.names.append([0 for i in range(type.size + 1)])
-        self.used +=1
+    def decl(self):#写出分派, 对应三种情况, 在inner中新增function和procedure类型
+        t = self.look.tag
+        if t == Tag.DECLARE:
+            self.match(Tag.DECLARE)#可以直接move提高效率, 但是为了稳定性暂时不改
+            tok = self.look
+            self.match(Tag.ID)
+            self.match(':')
+            type = self.type()
+            id = Id(tok,type,self.env.get_used(),self.env.get_scope())
+            Code.add_names(type)
+            self.env.put(tok,id)
+            
+        elif t == Tag.FUNCTION:
+            self.match(Tag.FUNCTION)
+            tok : Word = self.look
+            self.env.push(tok.lexeme,1)
+            self.match(Tag.ID)
+            self.match('(')
+            self.arg()
+            while self.look.tag == ',':
+                self.match(',')
+                self.arg()
+            self.match(')')
+            self.match(Tag.RETURNS)
+            type = self.type()
+            s : Stmt = self.stmts() 
 
+            begin = s.newLabel()
+            after = s.newLabel()
+
+            s.emitLabel(begin)
+            s.gen(begin,after)
+            s.emitLabel(after)
+
+            self.match(Tag.ENDFUNCTION)
+            self.env.pop()
+    def arg(self):
+        if self.look.tag != ')':
+            tok = self.look
+            self.match(Tag.ID)
+            self.match(":")
+            type = self.type()
+            if type.tag == Tag.ARRAY:
+                self.error("args type error")
+
+            id = Id(tok,type,self.env.get_used(),self.env.get_scope())
+            Code.add_names(type)
+            # id = Id(tok,type,self.used)
+            self.env.put(tok,id)
+        
     def type(self):
         p = self.look
         if p.tag == Tag.BASIC:
@@ -180,7 +217,6 @@ class Paraser:
         for i in range(-1,-1-len(dimss),-1):
             if i %2 == 1:
                 match_NUM(dimss[i])
-                #todo:增加多维数组长度支持
                 length *= tok.value
                 shape.append(length)
             elif i % 2 ==0:

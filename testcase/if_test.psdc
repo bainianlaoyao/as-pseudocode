@@ -1,11 +1,10 @@
 START
 DECLARE a : INTEGER
-DECLARE b : INTEGER
 b <- 10
 IF b > 10 THEN
-    a <- 5
+    OUTPUT "gretter than 10"
 ELSE
-    a<-6
+    OUTPUT "less or equal 10"
 ENDIF
 OUTPUT a
 END

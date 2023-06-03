@@ -1,3 +1,2 @@
-from lexer import *
-
+from inner.Node  import *
 from inner.stmt import *

@@ -47,3 +47,10 @@ class Tag:
     OUTPUT = 166
 
     MID = 167
+
+    FUNCTION = 168
+    ENDFUNCTION = 169
+    PROCEDURE = 170
+    ENDPROCEDURE = 171
+    RETURNS = 172
+    RETURN = 173
