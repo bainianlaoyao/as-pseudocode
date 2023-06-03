@@ -122,6 +122,8 @@ class Paraser:
         elif t == Tag.OUTPUT:
             self.match(Tag.OUTPUT)
             x = self.bool()
+            if x == None:
+                self.error("no expression after OUTPUT statement")
             return Output(x)
         elif t == Tag.RETURN:
             if self.env.frames_type[-1] != 1:
@@ -157,6 +159,7 @@ class Paraser:
             self.match(')')
             self.match(Tag.RETURNS)
             type = self.type()
+            Code.set_func_type(type)
             s : Stmt = self.stmts() 
 
             begin = s.newLabel()
@@ -179,8 +182,19 @@ class Paraser:
 
             id = Id(tok,type,self.env.get_used(),self.env.get_scope())
             Code.add_names(type)
+            Code.add_func_arg_type(type)
             # id = Id(tok,type,self.used)
             self.env.put(tok,id)
+            Code.emit_code('store_id_local',id.offset)
+    
+    def args_in(self):
+        args = []
+        if self.look.tag != ')':
+            args.append(self.bool())
+        while self.look.tag != ')':
+            self.match(',')
+            args.append(self.bool())
+        return args
         
     def type(self):
         p = self.look
@@ -334,7 +348,16 @@ class Paraser:
             self.move()
             return x
         elif self.look.tag == Tag.ID:
-            s = self.look.to_string()
+            if self.look.lexeme in Code.frames:
+                name = self.look
+                self.match(Tag.ID)
+                if self.look.tag != '(':
+                    self.error("syntax error: {self.look.lexeme} is a FUNCTION")
+                self.match('(')
+                args = self.args_in()
+                self.match(')')
+                return call_function(name,Code.get_func_type(name.lexeme),args)
+                
             id : Id = self.env.get(self.look)
             if id == None:
                 self.error(self.look.to_string() + 'undeclared before access')

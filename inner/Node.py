@@ -7,7 +7,6 @@ class Node:
     name = None
     def __init__(self):
         self.lexline = Lexer.line
-        self.name = None  
     def error(self,msg : str):
         print(f"neer the line {self.lexline}. Error message: {msg}")
         sys.exit(0)
@@ -67,6 +66,24 @@ class BuiltIn(Expr):
         for i in self.args:
             i.load()
         self.emit(self.op.lexeme)
+
+class call_function(Expr):
+    def __init__(self,name : Word,type : Type,args):
+        super().__init__(name,type)
+        self.args = args
+        
+        #check
+        set_types = Code.frames[name.lexeme].args_type
+        if len(self.args) == len(set_types):
+            for i in range(len(self.args)):
+                if self.args[i].type is not set_types[i]:
+                     self.error("args type error:arg {i} type error")
+        else:
+            self.error(f"args number error, need {len(set_types)}, but given {len(self.args)}")
+    def load(self): #函数字节码的开头依次store参数
+        for i in self.args:
+            i.load()
+        self.emit("call_func",self.op.lexeme)
 
 
 class Id(Expr):

@@ -15,6 +15,6 @@ lex = Lexer()
 parse = Paraser(lex)
 parse.program()
 
-vm = VirtualMachine(a,n)
+vm = VirtualMachine()
 
 vm.run_code()

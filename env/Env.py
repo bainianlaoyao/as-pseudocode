@@ -1,7 +1,7 @@
 from typing import List, DefaultDict
 from collections import defaultdict
 from lexer.Tag import *
-
+# from lexer.Type import *
 
 class Env:
     table : List[DefaultDict] = []
@@ -46,15 +46,19 @@ class Frame:
         self.names = []
         self.used = 0
         self.labels = defaultdict(int)
+        self.args_type = []
+        self.type = None
     def emit_code(self,op,v):
         self.code.append([op,v])
     def emit_label(self,i):
         self.labels[i] = len(self.code)
-    def compile_code(self):
+    def compile_code(self):           
         for i in range(len(self.code)):
             if self.code[i][0][-4:] == 'goto': # test if op is goto
                 self.code[i][1] = self.labels[self.code[i][1]] #replace label to real line
 
+        
+        
 class Code:
     frames = defaultdict(Frame)
     names = Env.names
@@ -65,11 +69,17 @@ class Code:
         Code.frames[Code.names[-1]].emit_label(i)
     def add_names(type):
         Code.frames[Code.names[-1]].used += 1
+        
         if type.tag == Tag.BASIC:
             Code.frames[Code.names[-1]].names.append(0)   
         elif type.tag == Tag.ARRAY:
             Code.frames[Code.names[-1]].names.append([0 for i in range(type.size + 1)])
-            
+    def add_func_arg_type(type):
+        Code.frames[Code.names[-1]].args_type.append(type)
+    def set_func_type(type):
+        Code.frames[Code.names[-1]].type = type
+    def get_func_type(name):
+        return Code.frames[name].type
     def compile_code():
         for i in Code.frames.values():
             i.compile_code()

@@ -1,10 +1,8 @@
 import operator
 from lexer.Tag import *
-
+from env import *
 class VirtualMachine:
-    def __init__(self,code,names):
-        self.code = code
-        self.names = names
+    def __init__(self):
         self.pc = 0 #program counter
         self.stack = []
 
