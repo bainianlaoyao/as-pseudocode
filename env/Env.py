@@ -48,6 +48,7 @@ class Frame:
         self.labels = defaultdict(int)
         self.args_type = []
         self.type = None
+        
     def emit_code(self,op,v):
         self.code.append([op,v])
     def emit_label(self,i):

@@ -81,8 +81,8 @@ class call_function(Expr):
         else:
             self.error(f"args number error, need {len(set_types)}, but given {len(self.args)}")
     def load(self): #函数字节码的开头依次store参数
-        for i in self.args:
-            i.load()
+        for i in range(1,len(self.args)+1):
+            self.args[-i].load()
         self.emit("call_func",self.op.lexeme)
 
 
@@ -267,10 +267,12 @@ class Access(Op):
         return self.array.to_string() + f'[{self.index.to_string()}]'
     
     def load(self):
-        if self.scope == 1:
+        if self.array.scope == 1:
             op = 'load_subscr_global'
         else:
             op = 'load_subscr_local'
+        
+        op = "load_subscr"
         self.array.load()
         self.index.load()
         self.emit(op)

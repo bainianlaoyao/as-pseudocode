@@ -26,7 +26,7 @@ class Return(Stmt):
         self.expr= x
     def gen(self,b,a):
         self.expr.load()
-        self.emit('return')
+        self.emit('Return')
 # class FUNCTION(Stmt):
 #     def __init__(self,name : String,args :List[Id],stmt : Stmt):
 #         self.name = name
@@ -109,9 +109,9 @@ class Set(Stmt):# 赋值
     def gen(self,b:int , a:int):
         self.expr.load()
         if self.id.scope == 1:
-            op = "store_global"
+            op = "store_id_global"
         else:
-            op = "store_local"
+            op = "store_id_local"
         self.emit(op, self.id.offset)
         # self.emit(f"store_id",self.id.offset)
         # self.emit(f'{self.id.to_string()} = {self.expr.gen().to_string()}')
@@ -149,6 +149,7 @@ class SetElem(Stmt): #数组元素赋值
             op = 'store_subscr_global'
         else:
             op = 'store_subscr_local'
+        op = "store_subscr"
         s2 = self.expr.load()
         self.array.load()
         s1 = self.index.load()

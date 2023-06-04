@@ -1,65 +1,93 @@
 import operator
 from lexer.Tag import *
 from env import *
+from interpreter.running_frame import *
 class VirtualMachine:
     def __init__(self):
-        self.pc = 0 #program counter
-        self.stack = []
+        main_f = Code.frames["main"]
+        
+        self.frames = [rFrame(main_f.code,main_f.names,main_f.names)]
+        self.return_value = None
+        self.frame : rFrame = self.frames[-1]
 
     def run_code(self):
         #print("actual print during code run:")
-        while self.pc < len(self.code):
-            op,v = self.code[self.pc]
+        while self.frame.pc < len(self.frame.code):
+            op,v = self.frame.code[self.frame.pc]
             code_fn = getattr(self, op, None)
-            self.pc +=1
+            self.frame.pc +=1
             if not code_fn:            # pragma: no cover
                 raise Exception()
             if v is None:
                 code_fn()
             else:
                 code_fn(v)
-            
+    def make_frame(self,name):
+        f = Code.frames[name]
+        return rFrame(f.code,f.names,self.frame.globals)
         
-            
+    def push_frame(self,name):
+        self.frames.append(self.make_frame(name))
+        self.frame = self.frames[-1]
+    
+    def pop_frame(self):
+        self.frames.pop()
+        self.frame = self.frames[-1]
             
     def top(self):
-        return self.stack[-1]
+        return self.frame.stack[-1]
 
     def pop(self, i=0):
        
-        return self.stack.pop(-1-i)
+        return self.frame.stack.pop(-1-i)
+
+    def pop_frame_v(self,i = -1):
+        return self.frames[i].stack.pop()
 
     def push(self, *vals):
         
-        self.stack.extend(vals)
+        self.frame.stack.extend(vals)
 
     def popn(self, n):
         
         if n:
-            ret = self.stack[-n:]
-            self.stack[-n:] = []
+            ret = self.frame.stack[-n:]
+            self.frame.stack[-n:] = []
             return ret
         else:
             return []
 
     def peek(self, n):
         
-        return self.stack[-n]
+        return self.frame.stack[-n]
 
     def jump(self, jump):
        
-        self.pc = jump
+        self.frame.pc = jump
 
     def load_constant(self,v):
         self.push(v)
     
-    def load_id(self,v):
-        self.push(self.names[v])
 
-    def store_id(self,v):
+    #load id        
+    def load_id_local(self,v):
+        self.push(self.frame.names[v])
+        
+    def load_id_global(self,v):
+        self.push(self.frame.globals[v])
+        
+    #store id
+    def store_id_local(self,v):
         x = self.pop()
-        self.names[v] = x
+        self.frame.names[v] = x
 
+    def store_id_global(self,v):
+        x = self.pop()
+        self.frame.globals[v] = x
+    
+    def store_id_arg(self,v):
+        x = self.pop_frame_v(-2)
+        self.frame.names[v] = x
 
     compare_operators = {
         '<' : operator.lt,
@@ -106,11 +134,29 @@ class VirtualMachine:
     def load_subscr(self):
         name,index = self.popn(2)
         self.push(name[int(index)])
+        
+    # def load_subscr_local(self):
+    #     name,index = self.popn(2)
+    #     self.push(name[int(index)])
 
+    # def load_subscr_global(self):
+    #     name,index = self.popn(2)
+    #     self.push(name[int(index)])
+    
     def store_subscr(self):
         val,name,index = self.popn(3)
         
         name[int(index)] = val
+    
+    # def store_subscr_local(self):
+    #     val,name,index = self.popn(3)
+        
+    #     name[int(index)] = val
+    
+    # def store_subscr_global(self):
+    #     val,name,index = self.popn(3)
+        
+    #     name[int(index)] = val
 
     def output(self):
         v = self.pop()
@@ -119,3 +165,11 @@ class VirtualMachine:
     def MID(self):
         s,i,l = self.popn(3)
         self.push(s[i-1:i-1+l])
+        
+    def Return(self): #key Word冲突 故大写R
+        self.return_value = self.pop()
+        self.pop_frame()
+        self.push(self.return_value)
+
+    def call_func(self,name):
+        self.push_frame(name)

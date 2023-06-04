@@ -185,7 +185,7 @@ class Paraser:
             Code.add_func_arg_type(type)
             # id = Id(tok,type,self.used)
             self.env.put(tok,id)
-            Code.emit_code('store_id_local',id.offset)
+            Code.emit_code('store_id_arg',id.offset)
     
     def args_in(self):
         args = []
