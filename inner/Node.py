@@ -267,11 +267,6 @@ class Access(Op):
         return self.array.to_string() + f'[{self.index.to_string()}]'
     
     def load(self):
-        if self.array.scope == 1:
-            op = 'load_subscr_global'
-        else:
-            op = 'load_subscr_local'
-        
         op = "load_subscr"
         self.array.load()
         self.index.load()

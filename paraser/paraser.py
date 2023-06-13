@@ -173,9 +173,9 @@ class Paraser:
             self.env.pop()
         elif t == Tag.TYPE:
             self.match(Tag.TYPE)
-            name : Id = self.look
+            name : Word = self.look
             self.match(Tag.ID)
-            self.env.push('struct',-1)
+            self.env.push(name.lexeme,-1)
             while True:
                 self.match(Tag.DECLARE)#
                 tok = self.look
@@ -276,18 +276,38 @@ class Paraser:
         id = self.env.get(t)
         if id == None:
             self.error(t.to_string() + " Not declared before access")
-        if self.look.tag == Tag.ARROW:
-            self.move()
-            stmt = Set(id,self.bool())
-        elif self.look.tag == '[':
-            x = self.offset(id)
-            self.match(Tag.ARROW)
-            stmt = SetElem(x,self.bool())
-        elif self.look.tag == '.':
-            x = self.struct(id)
-            self.match(Tag.ARROW)
-            stmt = setStruct(x,self.bool())
-        return stmt
+        last_acc = None
+        while self.look.tag in ['[','.']:
+            if self.look.tag == '[':
+                id = self.offset(id)
+                last_acc = '['
+            else:
+                id = self.struct(id)
+                last_acc = '.'
+        self.match(Tag.ARROW)
+        if last_acc == None:
+            return Set(id,self.bool())
+        elif last_acc == '[':
+            return SetElem(id,self.bool())
+        elif last_acc == '.':
+            return SetStruct(id,self.bool())
+        # if self.look.tag == Tag.ARROW:
+        #     self.move()
+        #     stmt = Set(id,self.bool())
+        # elif self.look.tag == '[':
+        #     x = self.offset(id)
+        #     if self.look.tag == '.':
+        #         x=self.struct(x)
+        #         self.match(Tag.ARROW)
+        #         stmt = SetStruct(x,self.bool())
+        #     else:
+        #         self.match(Tag.ARROW)
+        #         stmt = SetElem(x,self.bool())
+        # elif self.look.tag == '.':
+        #     x = self.struct(id)
+        #     self.match(Tag.ARROW)
+        #     stmt = SetStruct(x,self.bool())
+        # return stmt
 
     def bool(self) -> Expr:
         x = self.join()
@@ -387,12 +407,12 @@ class Paraser:
             if id == None:
                 self.error(self.look.to_string() + 'undeclared before access')
             self.move()
-            if self.look.tag == '[':
-                return self.offset(id)
-            elif self.look.tag == '.':
-                return self.struct(id)
-            else:
-                return id
+            while self.look.tag in ['[','.']:
+                if self.look.tag == '[':
+                    id = self.offset(id)
+                elif self.look.tag == '.':
+                    id =  self.struct(id)
+            return id
 
         elif self.look.tag == Tag.MID:
             args = []
@@ -418,8 +438,8 @@ class Paraser:
         while self.look.tag == '.':
             self.move()
             id = self.look
-            self.match(Tag.ID)
             a = Access_struct(a,a.type.get(id))
+            self.match(Tag.ID)
         return a
     def offset(self, a : Id) -> Access:
         i : Expr

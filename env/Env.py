@@ -20,7 +20,9 @@ class Env:
     def get_scope(self):
         return len(self.table)
     def get_used(self):
-        return Code.frames[Code.names[-1]].used
+        v=Code.frames[Code.names[-1]].used 
+        Code.frames[Code.names[-1]].used += 1
+        return v
     def push(self,name : str,frame_type : int,*env : defaultdict):
         self.names.append(name)
         self.frames_type.append(frame_type)
@@ -68,7 +70,6 @@ class Code:
     def emit_label(i : int):
         Code.frames[Code.names[-1]].emit_label(i)
     def add_names(type):
-        Code.frames[Code.names[-1]].used += 1
         Code.frames[Code.names[-1]].names.append(type.assigh()) 
         # if type.tag == Tag.BASIC:
         #     Code.frames[Code.names[-1]].names.append(0)   
