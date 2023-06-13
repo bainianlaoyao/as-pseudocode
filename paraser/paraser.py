@@ -48,19 +48,6 @@ class Paraser:
         #print(self.env.gen_names())
         # return Code.compile_code(),self.names #[None for i in range(self.used)]
 
-
-    # def block(self):
-
-    #     #todo：修改各个stmts的block调用为stmts
-    #     # self.env.push()
-    #     s = self.stmts()
-    #     if self.look.tag in [Tag.ENDIF,Tag.ELSE,Tag.ENDWHILE,Tag.UNTIL]:
-    #         # self.move()
-    #         pass
-        
-    #     # self.env.pop()
-    #     return s
-    
     
     def stmts(self):
         if self.look.tag in [Tag.END,Tag.ELSE,Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL,Tag.ENDFUNCTION,Tag.ENDPROCEDURE]:
@@ -131,6 +118,16 @@ class Paraser:
             self.match(Tag.RETURN)
             x : Expr = self.bool()
             return Return(x)
+        elif t == Tag.CALL:
+            self.move()
+            name = self.look
+            self.match(Tag.ID)
+            if self.look.tag != '(':
+                self.error("syntax error: {self.look.lexeme} is a FUNCTION")
+            self.match('(')
+            args = self.args_in()
+            self.match(')')
+            return call_procedure(name,args)
         else:
             return self.assigh()
         
@@ -145,7 +142,29 @@ class Paraser:
             id = Id(tok,type,self.env.get_used(),self.env.get_scope())
             Code.add_names(type)
             self.env.put(tok,id)
-            
+        elif t == Tag.PROCEDURE:
+            self.match(Tag.PROCEDURE)
+            tok : Word = self.look
+            self.env.push(tok.lexeme,2)
+            self.match(Tag.ID)
+            self.match('(')
+            self.arg()
+            while self.look.tag == ',':
+                self.match(',')
+                self.arg()
+            self.match(')')
+            s : Stmt = self.stmts() 
+
+            begin = s.newLabel()
+            after = s.newLabel()
+
+            s.emitLabel(begin)
+            s.gen(begin,after)
+            s.emitLabel(after)
+            s.emit("load_constant",'None')
+            s.emit("Return")
+            self.match(Tag.ENDPROCEDURE)
+            self.env.pop()
         elif t == Tag.FUNCTION:
             self.match(Tag.FUNCTION)
             tok : Word = self.look

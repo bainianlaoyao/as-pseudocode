@@ -12,6 +12,7 @@ class VirtualMachine:
 
     def run_code(self):
         #print("actual print during code run:")
+        
         while self.frame.pc < len(self.frame.code):
             op,v = self.frame.code[self.frame.pc]
             code_fn = getattr(self, op, None)

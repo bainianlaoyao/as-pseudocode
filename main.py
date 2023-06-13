@@ -11,7 +11,7 @@ if len(sys.argv) == 2:
         print(f"excuting {sys.argv[-1]}...")
         sys.stdin = open(sys.argv[-1])
 else:
-    sys.stdin = open('testcase/struct.psdc')
+    sys.stdin = open('testcase/precedure.psdc')
 lex = Lexer()
 parse = Paraser(lex)
 parse.program()

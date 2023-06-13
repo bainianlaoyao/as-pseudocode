@@ -23,6 +23,24 @@ class Stmt(Node):
             cls._Enclosing = Stmt.Null
         return cls._Enclosing
 
+class call_procedure(Stmt):
+    def __init__(self,name : Word,args):
+        super().__init__()
+        self.args = args
+        self.name = name.lexeme
+        
+        #check
+        set_types = Code.frames[name.lexeme].args_type
+        if len(self.args) == len(set_types):
+            for i in range(len(self.args)):
+                if self.args[i].type is not set_types[i]:
+                     self.error("args type error:arg {i} type error")
+        else:
+            self.error(f"args number error, need {len(set_types)}, but given {len(self.args)}")
+    def gen(self,b,a): #函数字节码的开头依次store参数
+        for i in range(1,len(self.args)+1):
+            self.args[-i].load()
+        self.emit("call_func",self.name)
 class Return(Stmt):
     def __init__(self, x: Expr):
         super().__init__()
