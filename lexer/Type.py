@@ -22,7 +22,7 @@ class Type(Word):
     def assigh(self):
         return 0
     def max(p1,p2):
-        if not Type.numeric(p1) or not Type.numeric(p2):
+        if (not Type.numeric(p1)) or (not Type.numeric(p2)):
             return None
         if p1 == Type.Real or p2 == Type.Real:
             return Type.Real

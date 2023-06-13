@@ -61,3 +61,5 @@ class Tag:
     ENDTYPE = 176
     
     CALL  = 177
+    
+    NEXT = 178

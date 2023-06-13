@@ -139,7 +139,7 @@ class Temp(Expr):
 
 class Constant(Expr):
     def __init__(self,*args):
-        if len(args) == 2: #str
+        if len(args) == 2: #指定类型
             super().__init__(args[0],args[1])
         elif len(args) == 1:#num
             super().__init__(Num(args[0]), Type.Integer)

@@ -95,7 +95,26 @@ class Else(If):
 
         self.emitLabel(label2)
         self.stmt2.gen(label2, a)
+class For(Stmt):
+    def __init__(self,index : Id, start:Expr,end:Expr,s : Stmt):
+        super().__init__()
+        self.expr = Rel(Word.LE,index,end)
+        self.stmt = s
+        self.index = index
+        self.start = start
+    def gen(self,b,a):
+        Set(self.index,self.start).gen(b,a)
+        label1 = self.newLabel()
+        self.emitLabel(label1)
+        self.expr.jumping(0,a)
+        label2 = self.newLabel()
+        self.emitLabel(label2)
+        self.stmt.gen(label2,a)
+        Set(self.index,Arith(Token('+'),self.index,Constant(1))).gen(label2,a)
+        self.emit(f"goto", label1)
 
+        
+    
 class While(Stmt):
     def init(self, x: Expr, s: Stmt):
         super().__init__()

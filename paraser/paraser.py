@@ -50,7 +50,7 @@ class Paraser:
 
     
     def stmts(self):
-        if self.look.tag in [Tag.END,Tag.ELSE,Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL,Tag.ENDFUNCTION,Tag.ENDPROCEDURE]:
+        if self.look.tag in [Tag.END,Tag.ELSE,Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL,Tag.ENDFUNCTION,Tag.ENDPROCEDURE,Tag.NEXT]:
             return Stmt.Null
         else:
             return Seq(self.stmt(),self.stmts())
@@ -128,6 +128,26 @@ class Paraser:
             args = self.args_in()
             self.match(')')
             return call_procedure(name,args)
+        elif t == Tag.FOR:
+            self.move()
+            tok = self.look
+            self.match(Tag.ID)
+            id = self.env.get(tok)
+            if id == None:
+                id = Id(tok,Type.Integer,self.env.get_used(),self.env.get_scope())
+                Code.add_names(Type.Integer)
+                self.env.put(tok,id)
+            self.match(Tag.ARROW)
+            v : Expr= self.bool()
+            self.match(Tag.TO)
+            end_v : Expr = self.bool()
+            s = self.stmts()
+            self.match(Tag.NEXT)
+            tok = self.look
+            self.match(Tag.ID)
+            if self.env.get(tok) != id:
+                self.error("must inc cloest index first")
+            return For(id,v,end_v,s)
         else:
             return self.assigh()
         

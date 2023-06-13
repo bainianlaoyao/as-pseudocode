@@ -61,6 +61,9 @@ class Lexer:
         Lexer.reserve(Word("TYPE",Tag.TYPE))
         Lexer.reserve(Word("ENDTYPE",Tag.ENDTYPE))
 
+        Lexer.reserve(Word("FOR",Tag.FOR))
+        Lexer.reserve(Word("TO",Tag.TO))
+        Lexer.reserve(Word("NEXT",Tag.NEXT))
     def readch(*char):
         if not char: # 没有传入参数
             Lexer.peek = sys.stdin.read(1)
@@ -91,6 +94,8 @@ class Lexer:
             elif next == '=':
                 Lexer.peek = ' '
                 return Word.LE
+            elif next == '>':
+                return Word.NE 
             else:
                 Lexer.peek = ' '
                 return Token('<')
@@ -100,17 +105,13 @@ class Lexer:
                 return  Word.GE
             else:
                 return Token('>')
-        elif Lexer.peek == '!':
-            if Lexer.readch('='):
-                return Word.NE
-            else:
-                return Token('!')
+        
             
         #string 
         if Lexer.peek == '\"':
             value = ''
-            Lexer.readch()
-            value = value + Lexer.peek
+            # Lexer.readch()
+            # value = value + Lexer.peek
             while not Lexer.readch('\"'):
                 if Lexer.peek == '\\':
                     Lexer.readch()
