@@ -5,7 +5,9 @@ class Stmt(Node):
     _Enclosing = None 
     
     after = 0  
-   
+    def __init__(self):
+        super().__init__()
+
     def gen(self,b,a):
         pass
 
@@ -22,187 +24,196 @@ class Stmt(Node):
         return cls._Enclosing
 
 class Return(Stmt):
-    def __init__(self,x : Expr):
-        self.expr= x
-    def gen(self,b,a):
+    def __init__(self, x: Expr):
+        super().__init__()
+        self.expr = x
+
+    def gen(self, b, a):
+        super().gen(b, a)
         self.expr.load()
         self.emit('Return')
-# class FUNCTION(Stmt):
-#     def __init__(self,name : String,args :List[Id],stmt : Stmt):
-#         self.name = name
-#         self.args = args
-#         self.stmt = stmt
-#     def gen(self,b,a):
-#         self.stmt.gen(b,a)#ing~
+
 class Output(Stmt):
-    def __init__(self,x : Expr):
+    def __init__(self, x: Expr):
+        super().__init__()
         self.expr = x
-    def gen(self,b,a):
+
+    def gen(self, b, a):
+        super().gen(b, a)
         self.expr.load()
         self.emit('output')
+
 class If(Stmt):
-    def __init__(self,x : Expr, s : Stmt):
+    def __init__(self, x: Expr, s: Stmt):
+        super().__init__()
         self.expr = x
         self.stmt = s
         if self.expr.type != Type.Boolean:
             self.error("expr must be boolean")
-    
-    def gen(self,b,a):
+
+    def gen(self, b, a):
         label = self.newLabel()
-        self.expr.jumping(0,a)
+        self.expr.jumping(0, a)
         self.emitLabel(label)
-        self.stmt.gen(label,a)
+        self.stmt.gen(label, a)
 
 class Else(If):
-    def __init__(self,x : Expr,s1 : Stmt,s2 : Stmt):
+    def __init__(self, x: Expr, s1: Stmt, s2: Stmt):
+        super().__init__(x, s1)
         self.expr = x
         self.stmt1 = s1
         self.stmt2 = s2
         if self.expr.type != Type.Boolean:
             self.error("expr must be boolean")
-    def gen(self,b,a):
+
+    def gen(self, b, a):
         label1 = self.newLabel()
         label2 = self.newLabel()
 
-        self.expr.jumping(0,label2)
+        self.expr.jumping(0, label2)
         self.emitLabel(label1)
-        self.stmt1.gen(label1,a)
+        self.stmt1.gen(label1, a)
         self.emit(f"goto", a)
 
         self.emitLabel(label2)
-        self.stmt2.gen(label2,a)
+        self.stmt2.gen(label2, a)
 
 class While(Stmt):
-    def init(self, x: Expr,s : Stmt):
+    def init(self, x: Expr, s: Stmt):
+        super().__init__()
         self.expr = x
         self.stmt = s
         if self.expr.type != Type.Boolean:
             self.error("expr must be boolean")
-    def gen(self,b : int,a : int):
+
+    def gen(self, b: int, a: int):
         self.after = a
-        self.expr.jumping(0,a)
+        self.expr.jumping(0, a)
         label = self.newLabel()
         self.emitLabel(label)
-        self.stmt.gen(label,b)
-        self.emit(f"goto", b )
+        self.stmt.gen(label, b)
+        self.emit(f"goto", b)
 
 class Do(Stmt):
-    def init(self,s : Stmt, x : Expr):
+    def init(self, s: Stmt, x: Expr):
+        super().__init__()
         self.stmt = s
         self.expr = x
         if self.expr.type != Type.Boolean:
             self.error("expr must be boolean")
-    def gen(self,b : int,a : int):
+
+    def gen(self, b: int, a: int):
         self.after = a
         label = self.newLabel()
-        self.stmt.gen(b,label)
+        self.stmt.gen(b, label)
         self.emitLabel(label)
-        self.expr.jumping(b,0)
+        self.expr.jumping(b, 0)
 
-class Set(Stmt):# 赋值
-    def __init__(self,i : Id,x : Expr):
+class Set(Stmt):
+    def __init__(self, i: Id, x: Expr):
+        super().__init__()
         self.id = i
         self.expr = x 
-        if Set.check(self.id.type , self.expr.type) == None:
+        if Set.check(self.id.type, self.expr.type) == None:
             self.error("type error")
 
-    def gen(self,b:int , a:int):
+    def gen(self, b: int, a: int):
         self.expr.load()
         if self.id.scope == 1:
             op = "store_id_global"
         else:
             op = "store_id_local"
         self.emit(op, self.id.offset)
-        # self.emit(f"store_id",self.id.offset)
-        # self.emit(f'{self.id.to_string()} = {self.expr.gen().to_string()}')
 
-    def check(p1 : Type,p2 : Type):
+    @staticmethod
+    def check(p1: Type, p2: Type):
         if Type.numeric(p1) and Type.numeric(p2):
             return p1
         elif p1 == p2 == Type.Boolean:
             return p1
         elif p1 == p2 == Type.String:
             return p1
-        elif p1 ==  p2:
+        elif p1 == p2:
             return p1
         else:
             return None
     
-class SetElem(Stmt): #数组元素赋值
-    def __init__(self, x : Access , y : Expr):
+class SetElem(Stmt):
+    def __init__(self, x: Access, y: Expr):
+        super().__init__()
         self.array = x.array
         self.index = x.index
         self.expr = y
-        if SetElem.check(x.type,y.type) == None:
+        if SetElem.check(x.type, y.type) == None:
             self.error("type error")
 
-    def check(p1 : Type, p2 : Type):
-        if isinstance(p1,Array) or isinstance(p2,Array):
+    def gen(self, b, a):
+        # if self.array.scope == 1:
+        #     op = 'store_subscr_global'
+        # else:
+        #     op = 'store_subscr_local'
+        op = 'store_subscr'
+        self.expr.load()
+        self.array.load()
+        self.index.load()
+        self.emit(op)
+
+    @staticmethod
+    def check(p1: Type, p2: Type):
+        if isinstance(p1, Array) or isinstance(p2, Array):
             return None
         elif p1 == p2:
             return p1
-        elif Type.numeric(p1) and  Type.numeric(p2):
+        elif Type.numeric(p1) and Type.numeric(p2):
             return p1
         else:
             return None
         
-    def gen(self,b,a):
-        if self.array.scope == 1:
-            op = 'store_subscr_global'
-        else:
-            op = 'store_subscr_local'
-        op = "store_subscr"
-        s2 = self.expr.load()
+    def load(self, b, a):
+        self.expr.load()
         self.array.load()
-        s1 = self.index.load()
-        self.emit(op)
-    def load(self,b,a):
-        #先得值，后取值
-        s2 = self.expr.load()
-        self.array.load()
-        s1 = self.index.load()
+        self.index.load()
         self.emit('store_subscr')
 
-class setStruct(Stmt):
-    def __init__(self, x : Access_struct, y : Expr):
+class SetStruct(Stmt):
+    def __init__(self, x: Access_struct, y: Expr):
+        super().__init__()
         self.id_f = x.id_f
         self.index = x.index
         self.expr = y
         if SetElem.check(x.type, y.type) == None:
             self.error("type error")
-    def gen(self,a,b):
+
+    def gen(self, a, b):
         self.expr.load()
         self.id_f.load()
         Num(self.index).load()
         self.emit('store_subscr')
         
 class Seq(Stmt):
-    def __init__(self , s1 : Stmt , s2 : Stmt):
+    def __init__(self, s1: Stmt, s2: Stmt):
+        super().__init__()
         self.stmt1 = s1
         self.stmt2 = s2
     
-    def gen(self,b,a):
+    def gen(self, b, a):
         if self.stmt1 == Stmt.Null or self.stmt1 == None:
-            self.stmt2.gen(b,a)
+            self.stmt2.gen(b, a)
         elif self.stmt2 == Stmt.Null or self.stmt2 == None:
-            self.stmt1.gen(b,a)
+            self.stmt1.gen(b, a)
         else:
             label = self.newLabel()
-            self.stmt1.gen(b,label)
+            self.stmt1.gen(b, label)
             self.emitLabel(label)
-            self.stmt2.gen(label,a)
+            self.stmt2.gen(label, a)
 
 class Break(Stmt):
-    stmt : Stmt
+    stmt: Stmt
     def __init__(self):
+        super().__init__()
         if self.stmt.Enclosing == Stmt.Null:
             self.error("unclosed break statement")
         self.stmt = Stmt.Enclosing
 
     def gen(self):
-        self.emit(f"goto",self.stmt.after)
-
-
-
-
-
+        self.emit(f"goto", self.stmt.after)
