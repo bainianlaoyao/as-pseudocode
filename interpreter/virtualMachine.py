@@ -134,7 +134,7 @@ class VirtualMachine:
     def load_subscr(self):
         name,index = self.popn(2)
         self.push(name[int(index)])
-        
+        pass
     # def load_subscr_local(self):
     #     name,index = self.popn(2)
     #     self.push(name[int(index)])
@@ -145,9 +145,10 @@ class VirtualMachine:
     
     def store_subscr(self):
         val,name,index = self.popn(3)
-        
+        if isinstance(val,list):
+            val = val.copy()
         name[int(index)] = val
-    
+        pass
     # def store_subscr_local(self):
     #     val,name,index = self.popn(3)
         
