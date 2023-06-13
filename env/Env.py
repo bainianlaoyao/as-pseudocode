@@ -1,6 +1,5 @@
 from typing import List, DefaultDict
 from collections import defaultdict
-from lexer.Tag import *
 # from lexer.Type import *
 
 class Env:
@@ -31,8 +30,8 @@ class Env:
             self.table.append(defaultdict())
     def pop(self):
         self.names.pop()
-        self.table.pop()
         self.frames_type.pop()
+        return self.table.pop()
 
     def gen_names(self):
         n = []
@@ -70,11 +69,13 @@ class Code:
         Code.frames[Code.names[-1]].emit_label(i)
     def add_names(type):
         Code.frames[Code.names[-1]].used += 1
-        
-        if type.tag == Tag.BASIC:
-            Code.frames[Code.names[-1]].names.append(0)   
-        elif type.tag == Tag.ARRAY:
-            Code.frames[Code.names[-1]].names.append([0 for i in range(type.size + 1)])
+        Code.frames[Code.names[-1]].names.append(type.assigh()) 
+        # if type.tag == Tag.BASIC:
+        #     Code.frames[Code.names[-1]].names.append(0)   
+        # elif type.tag == Tag.ARRAY:
+        #     Code.frames[Code.names[-1]].names.append([0 for i in range(type.size + 1)])
+        # elif type.tag == Tag.STRUCT:
+        #     Code
     def add_func_arg_type(type):
         Code.frames[Code.names[-1]].args_type.append(type)
     def set_func_type(type):

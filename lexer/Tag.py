@@ -54,3 +54,8 @@ class Tag:
     ENDPROCEDURE = 171
     RETURNS = 172
     RETURN = 173
+    
+    STRUCT = 174
+    
+    TYPE = 175
+    ENDTYPE = 176

@@ -19,7 +19,8 @@ class Type(Word):
         if p == Type.Char or p == Type.Integer or p == Type.Real:
             return True
         return False
-
+    def assigh(self):
+        return 0
     def max(p1,p2):
         if not Type.numeric(p1) or not Type.numeric(p2):
             return None
@@ -32,13 +33,13 @@ class Type(Word):
     @static_property
     def Integer(cls):
         if cls._Integer is None:
-            cls._Integer = Type('INTEGER',Tag.BASIC,4)
+            cls._Integer = Type('INTEGER',Tag.BASIC,1)
         return cls._Integer
     
     @static_property
     def Real(cls):
         if cls._Real is None:
-            cls._Real = Type('REAL',Tag.BASIC,8)
+            cls._Real = Type('REAL',Tag.BASIC,1)
         return cls._Real
     
     @static_property
@@ -50,13 +51,13 @@ class Type(Word):
     @static_property
     def String(cls):
         if cls._String is None:
-            cls._String = Type('STRING',Tag.BASIC,0)
+            cls._String = Type('STRING',Tag.BASIC,1)
         return cls._String
     
     @static_property
     def Boolean(cls):
         if cls._Boolean is None:
-            cls._Boolean = Type('BOOLEAN',Tag.BASIC,0)
+            cls._Boolean = Type('BOOLEAN',Tag.BASIC,1)
         return cls._Boolean
     
 class Array(Type):
@@ -69,9 +70,18 @@ class Array(Type):
         self.of = p
     def to_string(self):
         return '[' + str(self.size) + ']' + self.of.to_string()
+    def assigh(self):
+        return [self.of.assigh() for i in range(self.size + 1)]
     
-
-    
+class Struct(Type):
+    def __init__(self,name : Word, dic : dict):
+        super().__init__(name.lexeme,Tag.STRUCT,len(dic))
+        self.dic = dic
+    def get(self,name : Word):
+        return self.dic.get(name.lexeme, None)
+    def assigh(self):
+        x = [i.type.assigh() for i in self.dic.values()]
+        return x
     
     
 if __name__ == '__main__':

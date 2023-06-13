@@ -276,3 +276,13 @@ class Access(Op):
         self.array.load()
         self.index.load()
         self.emit(op)
+
+class Access_struct(Op):
+    def __init__(self, id_f:Expr, id_s : Id):
+        super().__init__(Word('.',Tag.ID),id_s.type)
+        self.id_f = id_f
+        self.index = id_s.offset
+    def load(self):
+        self.id_f.load()
+        Num(self.index).load()
+        self.emit('load_subscr')

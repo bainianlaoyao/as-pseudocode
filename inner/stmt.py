@@ -123,6 +123,8 @@ class Set(Stmt):# 赋值
             return p1
         elif p1 == p2 == Type.String:
             return p1
+        elif p1 ==  p2:
+            return p1
         else:
             return None
     
@@ -161,6 +163,19 @@ class SetElem(Stmt): #数组元素赋值
         s1 = self.index.load()
         self.emit('store_subscr')
 
+class setStruct(Stmt):
+    def __init__(self, x : Access_struct, y : Expr):
+        self.id_f = x.id_f
+        self.index = x.index
+        self.expr = y
+        if SetElem.check(x.type, y.type) == None:
+            self.error("type error")
+    def gen(self,a,b):
+        self.expr.load()
+        self.id_f.load()
+        Num(self.index).load()
+        self.emit('store_subscr')
+        
 class Seq(Stmt):
     def __init__(self , s1 : Stmt , s2 : Stmt):
         self.stmt1 = s1

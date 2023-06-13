@@ -57,6 +57,9 @@ class Lexer:
         Lexer.reserve(Word("ENDPROCEDURE", Tag.ENDPROCEDURE))
         Lexer.reserve(Word("RETURNS", Tag.RETURNS))
         Lexer.reserve(Word("RETURN", Tag.RETURN))
+        
+        Lexer.reserve(Word("TYPE",Tag.TYPE))
+        Lexer.reserve(Word("ENDTYPE",Tag.ENDTYPE))
 
     def readch(*char):
         if not char: # 没有传入参数

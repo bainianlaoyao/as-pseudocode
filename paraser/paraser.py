@@ -1,5 +1,5 @@
 from inner import *
-from lexer import *
+from lexer.Type import *
 from env.Env import *
 import sys
 
@@ -117,7 +117,7 @@ class Paraser:
         elif t == Tag.BREAK:
             self.match(Tag.BREAK)
             return Break()
-        elif t in [Tag.DECLARE, Tag.FUNCTION,Tag.PROCEDURE]:
+        elif t in [Tag.DECLARE, Tag.FUNCTION,Tag.PROCEDURE,Tag.TYPE]:
             self.decl()
         elif t == Tag.OUTPUT:
             self.match(Tag.OUTPUT)
@@ -171,6 +171,24 @@ class Paraser:
 
             self.match(Tag.ENDFUNCTION)
             self.env.pop()
+        elif t == Tag.TYPE:
+            self.match(Tag.TYPE)
+            name : Id = self.look
+            self.match(Tag.ID)
+            self.env.push('struct',-1)
+            while True:
+                self.match(Tag.DECLARE)#
+                tok = self.look
+                self.match(Tag.ID)
+                self.match(':')
+                type = self.type()
+                id = Id(tok,type,self.env.get_used(),self.env.get_scope())
+                #Code.add_names(type)
+                self.env.put(tok,id)
+                if self.look.tag == Tag.ENDTYPE:
+                    break
+            self.match(Tag.ENDTYPE)
+            Lexer.reserve(Struct(name,self.env.pop()))
     def arg(self):
         if self.look.tag != ')':
             tok = self.look
@@ -214,6 +232,9 @@ class Paraser:
             p = self.type()
 
             return self.dims(p,dimss)
+        elif p.tag == Tag.STRUCT:
+            self.match(Tag.STRUCT)
+            return p
         else:
             self.error('sytanx error')
     def dims(self,p : Type,dimss:list):
@@ -258,10 +279,14 @@ class Paraser:
         if self.look.tag == Tag.ARROW:
             self.move()
             stmt = Set(id,self.bool())
-        else:
+        elif self.look.tag == '[':
             x = self.offset(id)
             self.match(Tag.ARROW)
             stmt = SetElem(x,self.bool())
+        elif self.look.tag == '.':
+            x = self.struct(id)
+            self.match(Tag.ARROW)
+            stmt = setStruct(x,self.bool())
         return stmt
 
     def bool(self) -> Expr:
@@ -362,9 +387,13 @@ class Paraser:
             if id == None:
                 self.error(self.look.to_string() + 'undeclared before access')
             self.move()
-            if self.look.tag != '[':
+            if self.look.tag == '[':
+                return self.offset(id)
+            elif self.look.tag == '.':
+                return self.struct(id)
+            else:
                 return id
-            return self.offset(id)
+
         elif self.look.tag == Tag.MID:
             args = []
             op = self.look
@@ -385,7 +414,13 @@ class Paraser:
                 args.append(a3)
             
             return BuiltIn(op,Type.String,args)
-        
+    def struct(self, a : Id) -> Access:
+        while self.look.tag == '.':
+            self.move()
+            id = self.look
+            self.match(Tag.ID)
+            a = Access_struct(a,a.type.get(id))
+        return a
     def offset(self, a : Id) -> Access:
         i : Expr
         loc : Expr #继承id
