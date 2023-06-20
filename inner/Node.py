@@ -113,7 +113,7 @@ class Arith(Op): #双目运算符
     expr2 : Expr
     def __init__(self,tok : Token,expr1 : Expr,expr2 : Expr):
         super().__init__(tok,None) # type defined by two expr
-        self.type = Type.max(expr1.type,expr2.type)
+        self.type = Type.max(tok,expr1.type,expr2.type)
         if self.type == None:
             self.error('type error')
         self.expr1 = expr1
@@ -182,7 +182,15 @@ class Logical(Expr):#AND OR NOT
             return Type.Boolean
         else:
             return None
-
+    def load(self):
+        f : int = self.newLabel()
+        a : int = self.newLabel()
+        self.jumping(0,f)
+        self.emit("load_constant",True)
+        self.emit(f"goto",a)
+        self.emitLabel(f)
+        self.emit("load_constant",False)
+        self.emitLabel(a)
     def gen(self):
         f : int = self.newLabel()
         a : int = self.newLabel()
@@ -223,10 +231,7 @@ class Not(Logical):
     def jumping(self, true_out, false_out):
         label = false_out if false_out != 0 else self.newLabel()
         self.expr1.jumping(label,true_out)
-
-    def to_string(self):
-        return self.op.to_string() + self.expr1.to_string()
-    
+        
 class Rel(Logical):
     def __init__(self,tok : Token,e1 : Expr,e2 : Expr):
         super().__init__(tok,e1,e2)

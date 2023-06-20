@@ -21,7 +21,10 @@ class Type(Word):
         return False
     def assigh(self):
         return 0
-    def max(p1,p2):
+    def max(tok,p1,p2):
+        if tok.tag == '&':
+            if p1 == p2 == Type.String:
+                return Type.String
         if (not Type.numeric(p1)) or (not Type.numeric(p2)):
             return None
         if p1 == Type.Real or p2 == Type.Real:

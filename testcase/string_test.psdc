@@ -1,8 +1,7 @@
 START
 DECLARE a : STRING
 DECLARE b : STRING
-b<-"122\n"
-a <-"234\n"
-OUTPUT b
-OUTPUT a
+b <- "123"
+a <- 456
+OUTPUT b & a
 END

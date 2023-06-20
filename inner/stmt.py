@@ -72,20 +72,38 @@ class Return(Stmt):
         self.expr = x
 
     def gen(self, b, a):
-        super().gen(b, a)
         self.expr.load()
         self.emit('Return')
-
-class Output(Stmt):
-    def __init__(self, x: Expr):
+class INPUT(Stmt):
+    def __init__(self,x : Id):
         super().__init__()
-        self.expr = x
+        self.id = x
+    def gen(self, b, a):
+        if self.id.scope == 1:
+            op = "store_id_global"
+        else:
+            op = "store_id_local"
+        self.emit('Input',self.id.type.lexeme)
+        self.emit(op, self.id.offset)
+        
+class Output(Stmt):
+    def __init__(self, x: list[Expr]):
+        super().__init__()
+        self.exprs = x
 
     def gen(self, b, a):
-        super().gen(b, a)
-        self.expr.load()
-        self.emit('output')
+        #输出项间空格
+        # for i in self.exprs[:-1]:
+        #     i.load()
+        #     self.emit('output')
+        #     self.emit("load_constant"," ")
+        #     self.emit('output')
+        # self.exprs[-1].load()
+        # self.emit
 
+        for i in self.exprs:
+            i.load()
+            self.emit('output')
 class If(Stmt):
     def __init__(self, x: Expr, s: Stmt):
         super().__init__()

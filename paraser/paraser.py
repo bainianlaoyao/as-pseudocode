@@ -108,10 +108,23 @@ class Paraser:
             self.decl()
         elif t == Tag.OUTPUT:
             self.match(Tag.OUTPUT)
-            x = self.bool()
-            if x == None:
+            bools = []
+            while True:
+                bools.append(self.bool())
+                if self.look.tag != ',':
+                    break
+                self.match(',')
+            if not bools:
                 self.error("no expression after OUTPUT statement")
-            return Output(x)
+            return Output(bools)
+        elif t == Tag.INPUT:
+            self.match(Tag.INPUT)
+            tok : Word  = self.look
+            self.match(Tag.ID)
+            id = self.env.get(tok)
+            if id == None:
+                self.error(f"{tok.lexeme} Not declared before access")
+            return INPUT(id)
         elif t == Tag.RETURN:
             if self.env.frames_type[-1] != 1:
                 self.error("RETURN can only exist in FUNCTION block")
@@ -165,8 +178,7 @@ class Paraser:
             else:
                 other = None
             self.match(Tag.ENDCASE)
-            return Case(target,cases,stmts,other)
-                    
+            return Case(target,cases,stmts,other)  
         else:
             return self.assigh()
         
@@ -180,12 +192,14 @@ class Paraser:
             tok : Word = self.look
             self.env.push(tok.lexeme,2)
             self.match(Tag.ID)
-            self.match('(')
-            self.arg()
-            while self.look.tag == ',':
-                self.match(',')
-                self.arg()
-            self.match(')')
+            if self.look.tag == '(':
+                self.touple(self.arg_id_type)
+            # self.match('(')
+            # self.arg()
+            # while self.look.tag == ',':
+            #     self.match(',')
+            #     self.arg()
+            # self.match(')')
             s : Stmt = self.stmts() 
 
             begin = s.newLabel()
@@ -203,12 +217,14 @@ class Paraser:
             tok : Word = self.look
             self.env.push(tok.lexeme,1)
             self.match(Tag.ID)
-            self.match('(')
-            self.arg()
-            while self.look.tag == ',':
-                self.match(',')
-                self.arg()
-            self.match(')')
+            if self.look.tag == '(':
+                self.touple(self.arg_id_type)
+            # self.match('(')
+            # self.arg()
+            # while self.look.tag == ',':
+            #     self.match(',')
+            #     self.arg()
+            # self.match(')')
             self.match(Tag.RETURNS)
             type = self.type()
             Code.set_func_type(type)
@@ -256,24 +272,7 @@ class Paraser:
             id = Id(i,type,self.env.get_used(),self.env.get_scope())
             self.env.put(i,id)
             Code.add_names(type)
-
-
     
-    def arg(self):
-        if self.look.tag != ')':
-            tok = self.look
-            self.match(Tag.ID)
-            self.match(":")
-            type = self.type()
-            if type.tag == Tag.ARRAY:
-                self.error("args type error")
-
-            id = Id(tok,type,self.env.get_used(),self.env.get_scope())
-            Code.add_names(type)
-            Code.add_func_arg_type(type)
-            # id = Id(tok,type,self.used)
-            self.env.put(tok,id)
-            Code.emit_code('store_id_arg',id.offset)
     def arg_id_type(self):
         id_list = []
         while self.look.tag != ':':
@@ -290,14 +289,16 @@ class Paraser:
             Code.add_names(type)
             Code.add_func_arg_type(type)
             Code.emit_code('store_id_arg',id.offset)
-    def args_in(self):
-        args = []
+    def touple(self,elem_method):
+        elems = []
+        self.match('(')
         if self.look.tag != ')':
-            args.append(self.bool())
+            elems.append(elem_method())
         while self.look.tag != ')':
             self.match(',')
-            args.append(self.bool())
-        return args
+            elems.append(elem_method())
+        self.match(')')
+        return elems
         
     def type(self):
         p = self.look
@@ -339,15 +340,7 @@ class Paraser:
             # shape.append(length)
         p = Array(length,lower,dimss,p)
         return p        
-                
-        
-        self.match(Tag.INTEGER)
-        if self.look.tag == ',':
-            p = self.dims(p)
-        
-        
-        
-        return Array(tok.value , p)
+            
 
     def assigh(self):
         stmt : Stmt
@@ -424,7 +417,7 @@ class Paraser:
     
     def expr(self) -> Expr:
         x = self.term()
-        while self.look.tag in ['+','-']:
+        while self.look.tag in ['+','-','&']:
             tok = self.look
             self.move()
             x = Arith(tok,x,self.term())
@@ -474,13 +467,11 @@ class Paraser:
             return x
         elif self.look.tag == Tag.ID:
             if self.look.lexeme in Code.frames:
-                name = self.look
+                name  : Word= self.look
                 self.match(Tag.ID)
                 if self.look.tag != '(':
-                    self.error("syntax error: {self.look.lexeme} is a FUNCTION")
-                self.match('(')
-                args = self.args_in()
-                self.match(')')
+                    self.error(f"syntax error: {name.lexeme} is a FUNCTION")
+                args = self.touple(self.bool)
                 return call_function(name,Code.get_func_type(name.lexeme),args)
                 
             id : Id = self.env.get(self.look)

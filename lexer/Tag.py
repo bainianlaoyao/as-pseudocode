@@ -67,3 +67,6 @@ class Tag:
     ENDCASE = 179
     CASE = 180
     OTHERWISE = 181
+    
+    INPUT = 182
+    

@@ -2,6 +2,7 @@ import operator
 from lexer.Tag import *
 from env import *
 from interpreter.running_frame import *
+import sys
 class VirtualMachine:
     def __init__(self):
         main_f = Code.frames["main"]
@@ -10,6 +11,10 @@ class VirtualMachine:
         self.return_value = None
         self.frame : rFrame = self.frames[-1]
 
+    def error(self,msg : str):
+        print(f"Error message: {msg}")
+        sys.exit(0)
+        
     def run_code(self):
         #print("actual print during code run:")
         
@@ -176,3 +181,31 @@ class VirtualMachine:
 
     def call_func(self,name):
         self.push_frame(name)
+        
+    def Input(self,type):
+        v = input()
+        if type == "INTEGER":
+            if is_decimal_or_integer(v) != 0:
+                self.error("input value is not a INTEGER")
+            v = int(v)
+        elif type == "REAL":
+            if is_decimal_or_integer(v) != 1:
+                self.error("input value is not a REAL")
+            v = float(v)
+        elif type == "CHAR":
+            if len(v) != 1:
+                self.error("input value not accept by type CHAR")
+        self.push(v)
+        
+def is_decimal_or_integer(string):
+    try:
+        int_value = int(string)
+        return 0
+    except ValueError:
+        try:
+            float_value = float(string)
+            return 1
+        except ValueError:
+            return -1
+
+
