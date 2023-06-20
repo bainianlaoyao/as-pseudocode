@@ -93,6 +93,7 @@ class VirtualMachine:
     compare_operators = {
         '<' : operator.lt,
         Tag.LE :  operator.le,
+        Tag.EQ : operator.eq,
         '=' : operator.eq,
         Tag.NE : operator.ne,
         '>' : operator.gt,

@@ -23,6 +23,31 @@ class Stmt(Node):
             cls._Enclosing = Stmt.Null
         return cls._Enclosing
 
+class Case(Stmt):
+    def __init__(self,target:Expr,cases : list,stmts:list, other : Stmt):
+        super().__init__()
+        if len(cases) != len(stmts):
+            self.error("cases mismatch stmts")
+        self.target = target
+        self.cases = cases
+        self.stmts = stmts
+        self.other = other
+        for i in cases:
+            if not Type.numeric(i.type):
+                self.error("case value should be CHAR,INTEGER or REAL")
+    def gen(self,b,a):
+        label = [None,b]
+        for i in range(len(self.cases)):
+            self.emitLabel(label[(i+1)%2])
+            label[i%2] = self.newLabel()
+            Rel(Token(Tag.EQ),self.target,self.cases[i]).jumping(0,label[i%2])
+            self.stmts[i].gen(label[(i+1)%2],label[i%2])
+            self.emit("goto",a)
+        if self.other:
+            l = label[(len(self.cases)-1)%2]
+            self.emitLabel(l)
+            self.other.gen(l,a)
+
 class call_procedure(Stmt):
     def __init__(self,name : Word,args):
         super().__init__()
@@ -99,21 +124,16 @@ class For(Stmt):
     def __init__(self,index : Id, start:Expr,end:Expr,s : Stmt):
         super().__init__()
         self.expr = Rel(Word.LE,index,end)
-        self.stmt = s
         self.index = index
         self.start = start
-    def gen(self,b,a):
-        Set(self.index,self.start).gen(b,a)
+        self.stmt = Seq(s,Set(self.index,Arith(Token('+'),self.index,Constant(1))))
+    def gen(self, b: int, a: int):
         label1 = self.newLabel()
+        Set(self.index,self.start).gen(b,label1)
         self.emitLabel(label1)
-        self.expr.jumping(0,a)
-        label2 = self.newLabel()
-        self.emitLabel(label2)
-        self.stmt.gen(label2,a)
-        Set(self.index,Arith(Token('+'),self.index,Constant(1))).gen(label2,a)
-        self.emit(f"goto", label1)
-
-        
+        self.expr.jumping(0, a)
+        self.stmt.gen(label1, a)
+        self.emit(f"goto", label1)        
     
 class While(Stmt):
     def init(self, x: Expr, s: Stmt):

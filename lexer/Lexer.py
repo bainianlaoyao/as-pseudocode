@@ -64,6 +64,11 @@ class Lexer:
         Lexer.reserve(Word("FOR",Tag.FOR))
         Lexer.reserve(Word("TO",Tag.TO))
         Lexer.reserve(Word("NEXT",Tag.NEXT))
+        
+        Lexer.reserve(Word("CASE",Tag.CASE))
+        Lexer.reserve(Word("ENDCASE",Tag.ENDCASE))
+        Lexer.reserve(Word("OTHERWISE",Tag.OTHERWISE))
+        
     def readch(*char):
         if not char: # 没有传入参数
             Lexer.peek = sys.stdin.read(1)

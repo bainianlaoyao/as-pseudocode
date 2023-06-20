@@ -63,15 +63,16 @@ class Type(Word):
 class Array(Type):
     of = None
     size = None
-    def __init__(self, sz : int,shape : list,p : Type):
+    def __init__(self, sz : int,lower : list,shape : list,p : Type):
         super().__init__('[]' , Tag.ARRAY,sz)
         self.size = sz
+        self.lower = lower
         self.shape = shape
         self.of = p
     def to_string(self):
         return '[' + str(self.size) + ']' + self.of.to_string()
     def assigh(self):
-        return [self.of.assigh() for i in range(self.size + 1)]
+        return [self.of.assigh() for i in range(self.size)]
     
 class Struct(Type):
     def __init__(self,name : Word, dic : dict):

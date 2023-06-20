@@ -50,7 +50,7 @@ class Paraser:
 
     
     def stmts(self):
-        if self.look.tag in [Tag.END,Tag.ELSE,Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL,Tag.ENDFUNCTION,Tag.ENDPROCEDURE,Tag.NEXT]:
+        if self.look.tag in [Tag.END,Tag.ELSE,Tag.ENDIF,Tag.ENDWHILE,Tag.UNTIL,Tag.ENDFUNCTION,Tag.ENDPROCEDURE,Tag.NEXT,Tag.ENDCASE,Tag.INTEGER,Tag.CHAR,Tag.STRING,Tag.OTHERWISE]:
             return Stmt.Null
         else:
             return Seq(self.stmt(),self.stmts())
@@ -148,6 +148,25 @@ class Paraser:
             if self.env.get(tok) != id:
                 self.error("must inc cloest index first")
             return For(id,v,end_v,s)
+        elif t == Tag.CASE:
+            self.match(Tag.CASE)
+            self.match(Tag.OF)
+            target = self.bool()
+            cases = []
+            stmts = []
+            while self.look.tag not in [Tag.ENDCASE,Tag.OTHERWISE]:
+                cases.append(self.bool())
+                self.match(":")
+                stmts.append(self.stmts())
+            if self.look.tag == Tag.OTHERWISE:
+                self.match(Tag.OTHERWISE)
+                self.match(":")
+                other = self.stmts()
+            else:
+                other = None
+            self.match(Tag.ENDCASE)
+            return Case(target,cases,stmts,other)
+                    
         else:
             return self.assigh()
         
@@ -155,13 +174,7 @@ class Paraser:
         t = self.look.tag
         if t == Tag.DECLARE:
             self.match(Tag.DECLARE)#可以直接move提高效率, 但是为了稳定性暂时不改
-            tok = self.look
-            self.match(Tag.ID)
-            self.match(':')
-            type = self.type()
-            id = Id(tok,type,self.env.get_used(),self.env.get_scope())
-            Code.add_names(type)
-            self.env.put(tok,id)
+            self.id_type()
         elif t == Tag.PROCEDURE:
             self.match(Tag.PROCEDURE)
             tok : Word = self.look
@@ -228,6 +241,24 @@ class Paraser:
                     break
             self.match(Tag.ENDTYPE)
             Lexer.reserve(Struct(name,self.env.pop()))
+            
+    def id_type(self):
+        id_list = []
+        while self.look.tag != ':':
+            tok = self.look
+            self.match(Tag.ID)
+            id_list.append(tok)
+            if self.look.tag == ',':
+                self.move()
+        self.match(':')
+        type = self.type()
+        for i in id_list:
+            id = Id(i,type,self.env.get_used(),self.env.get_scope())
+            self.env.put(i,id)
+            Code.add_names(type)
+
+
+    
     def arg(self):
         if self.look.tag != ')':
             tok = self.look
@@ -243,7 +274,22 @@ class Paraser:
             # id = Id(tok,type,self.used)
             self.env.put(tok,id)
             Code.emit_code('store_id_arg',id.offset)
-    
+    def arg_id_type(self):
+        id_list = []
+        while self.look.tag != ':':
+            tok = self.look
+            self.match(Tag.ID)
+            id_list.append(tok)
+            if self.look.tag == ',':
+                self.move()
+        self.match(':')
+        type = self.type()
+        for i in id_list:
+            id = Id(i,type,self.env.get_used(),self.env.get_scope())
+            self.env.put(i,id)
+            Code.add_names(type)
+            Code.add_func_arg_type(type)
+            Code.emit_code('store_id_arg',id.offset)
     def args_in(self):
         args = []
         if self.look.tag != ')':
@@ -261,42 +307,37 @@ class Paraser:
         elif p.tag == Tag.ARRAY:
             self.match(Tag.ARRAY)
             self.match('[')
+            lower = []
             dimss = []
-            while self.look.tag != ']':
-                dimss.append(self.look)
-                self.move()
-            
-            self.match(']')
+            while True:
+                lotok = self.look
+                self.match(Tag.INTEGER)
+                self.match(':')
+                uptok = self.look
+                self.match(Tag.INTEGER)
+                lower.append(lotok.value)
+                dimss.append(uptok.value - lotok.value+1)
+                if self.look.tag == ',':
+                    self.match(',')
+                else:
+                    self.match(']')
+                    break
             self.match(Tag.OF)
             p = self.type()
 
-            return self.dims(p,dimss)
+            return self.dims(p,lower,dimss)
         elif p.tag == Tag.STRUCT:
             self.match(Tag.STRUCT)
             return p
         else:
             self.error('sytanx error')
-    def dims(self,p : Type,dimss:list):
-        def match_NUM(tok : Token):
-            if tok.tag != Tag.INTEGER:
-                self.error('syntax error')
-        def match_douhao(tok : Token):
-            if tok.tag != ',':
-                self.error('syntax error')
-
-        type = p
-        tok : Num = dimss[-1]
+    def dims(self,p : Type,lower : list,dimss:list):
         length = 1
-        shape = []
+        # shape = []
         for i in range(-1,-1-len(dimss),-1):
-            if i %2 == 1:
-                match_NUM(dimss[i])
-                length *= tok.value
-                shape.append(length)
-            elif i % 2 ==0:
-                match_douhao(dimss[i])
-                tok = dimss[i+1]
-        p = Array(length,shape,type)
+            length *= dimss[i]
+            # shape.append(length)
+        p = Array(length,lower,dimss,p)
         return p        
                 
         
@@ -483,21 +524,25 @@ class Paraser:
     def offset(self, a : Id) -> Access:
         i : Expr
         loc : Expr #继承id
-        type  = a.type
-        shape = type.shape
-        size = type.size
+        array : Array = a.type
+        shape = array.shape
+        size = array.size
         # self.match('[')
         # i = self.bool()
         # self.match(']')
 
-        type = type.of 
+        type = array.of 
         indices = []    
-
-        while self.look.tag == '[':
-            self.match('[')
+        self.match('[')
+        while True:
             i = self.bool()
-            self.match(']')
             indices.append(i)
+            if self.look.tag == ']':
+                self.match(']')
+                break
+            else:
+                self.match(',')
+            
         
         if len(indices) != len(shape):
             self.error("Number of indices does not match number of dimensions")
@@ -506,11 +551,11 @@ class Paraser:
             # if indices[i] >= shape[i]:
             #     raise IndexError("Index out of range")
             if i < len(indices)-1:
-                t1 = Arith(Token('*') , indices[i] , Constant(size))
+                t1 = Arith(Token('*') , Arith(Token('-'),indices[i],Constant(array.lower[i])) , Constant(size))
                 t2 = Arith(Token(Tag.DIV),t1,Constant(shape[i+1]))
             else:
-                t2 = indices[i]
-            index = Arith(Token('+' ), index , t2)
+                t2 = Arith(Token('-'),indices[i],Constant(array.lower[i]))
+            index = Arith(Token('+'), index , t2)
             # index += indices[i] * size // self.shape[i+1] if i < len(indices)-1 else indices[i]
         return Access(a,index,type)
 

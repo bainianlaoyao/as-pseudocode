@@ -63,3 +63,7 @@ class Tag:
     CALL  = 177
     
     NEXT = 178
+    
+    ENDCASE = 179
+    CASE = 180
+    OTHERWISE = 181
