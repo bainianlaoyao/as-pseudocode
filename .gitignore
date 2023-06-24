@@ -1,6 +1,4 @@
-experiment/getattr_in_function.py
 *.pyc
-testcase
-上下文无关文法.md
-编译原理_第二版_by_Alfred_V_Aho_Monica_z_lib_org.pdf
+*.psdc
 epq
+experiment
