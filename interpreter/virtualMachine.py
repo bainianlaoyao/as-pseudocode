@@ -197,6 +197,10 @@ class VirtualMachine:
                 self.error("input value not accept by type CHAR")
         self.push(v)
         
+    def Len(self):
+        v = self.pop()
+        self.push(len(v))
+        
 def is_decimal_or_integer(string):
     try:
         int_value = int(string)

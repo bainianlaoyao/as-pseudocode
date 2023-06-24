@@ -1,12 +1,32 @@
 from typing import List, DefaultDict
 from collections import defaultdict
+import pickle
+import os
+
+
+def is_picklable(obj):
+    try:
+        pickle.dumps(obj)
+        return True
+    except pickle.PicklingError:
+        return False
+
 # from lexer.Type import *
 
 class Env:
+    builtin : bool = False
     table : List[DefaultDict] = []
     names : List[str] = []
     frames_type : List[int] = [] #0 mian; 1 function; 2 procedure
     def __init__(self):
+        try:
+            builtins = Code.load_builtin_func("builtin")
+            for name,obj in builtins:
+                Code.frames[name] = obj
+        except FileNotFoundError:
+            pass
+        
+        
         self.push('main',0)
     def put(self,w, i ):
         self.table[-1][w.lexeme] = i
@@ -43,6 +63,7 @@ class Env:
 
 class Frame:
     def __init__(self):
+        self.is_builtin = False
         self.code = []
         self.names = []
         self.used = 0
@@ -85,4 +106,36 @@ class Code:
         return Code.frames[name].type
     def compile_code():
         for i in Code.frames.values():
-            i.compile_code()
+            if not i.is_builtin:
+                i.compile_code()
+    def save_builtin_func(folder):
+        
+        for name in Code.frames.keys():
+            if name != "main":
+                print(name,is_picklable([name,Code.frames[name]]))
+                with open(f"{folder}/{name}.pkl", "wb") as file:
+                    pickle.dump([name,Code.frames[name]], file)
+    def load_builtin_func(folder_path):
+        loaded_objects = []  # 存储加载的对象
+
+        # 获取文件夹中的所有文件
+        file_names = os.listdir(folder_path)
+
+        # 遍历文件夹中的所有文件
+        for file_name in file_names:
+            file_path = os.path.join(folder_path, file_name)
+
+            # 检查文件是否为.pkl文件
+            if file_name.endswith(".pkl"):
+                try:
+                    # 加载.pkl文件
+                    with open(file_path, "rb") as file:
+                        data = pickle.load(file)
+                        # 将加载的对象添加到数组中
+                        loaded_objects.append(data)
+                except (pickle.PickleError, IOError) as e:
+                    print(f"Error loading {file_name}: {str(e)}")
+            else:
+                print(f"Skipping non-PKL file: {file_name}")
+
+        return loaded_objects

@@ -10,7 +10,10 @@ class Type(Word):
     _Boolean = None
     _String = None
     
-
+    def __eq__(self, other):
+        if isinstance(other, Type):
+            return self.lexeme == other.lexeme
+        return False
     def __init__(self, lexeme : str, tag : int,w:int):
         super().__init__(lexeme,tag)
         self.width = w

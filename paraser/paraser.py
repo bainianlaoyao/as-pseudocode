@@ -34,6 +34,9 @@ class Paraser:
 
     #大的要来力
     def program(self):
+        if self.look.tag == Tag.BUILTEIN:
+            self.env.builtin = True
+            self.match(Tag.BUILTEIN)
         self.match(Tag.START) 
         # self.name = '__main__'  
         # self.funcs[self.name] = Code(self.name)     
@@ -179,6 +182,11 @@ class Paraser:
                 other = None
             self.match(Tag.ENDCASE)
             return Case(target,cases,stmts,other)  
+        elif t == '@':
+            self.move()
+            args = self.touple(self.bool)
+            self.match('@')
+            return ByteCode(args)
         else:
             return self.assigh()
         

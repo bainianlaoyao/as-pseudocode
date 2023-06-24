@@ -23,6 +23,15 @@ class Stmt(Node):
             cls._Enclosing = Stmt.Null
         return cls._Enclosing
 
+class ByteCode(Stmt):
+    def __init__(self,args):
+        super().__init__()
+        self.args = args[:-1]
+        self.op = args[-1]
+    def gen(self,b,a):
+        for i in self.args:
+            i.load()
+        self.emit(self.op.op.value)
 class Case(Stmt):
     def __init__(self,target:Expr,cases : list,stmts:list, other : Stmt):
         super().__init__()

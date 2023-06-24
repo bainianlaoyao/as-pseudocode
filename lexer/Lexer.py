@@ -13,6 +13,7 @@ class Lexer:
         Lexer.words[word.lexeme] = word
     def __init__(self):
         #保存保留字
+        Lexer.reserve(Word("builtin",Tag.BUILTEIN))
 
         Lexer.reserve(Word('START',Tag.START))
         Lexer.reserve(Word('END',Tag.END))

@@ -76,8 +76,8 @@ class call_function(Expr):
         set_types = Code.frames[name.lexeme].args_type
         if len(self.args) == len(set_types):
             for i in range(len(self.args)):
-                if self.args[i].type is not set_types[i]:
-                     self.error("args type error:arg {i} type error")
+                if self.args[i].type != set_types[i]:
+                     self.error(F"args type error:arg {i + 1} type error")
         else:
             self.error(f"args number error, need {len(set_types)}, but given {len(self.args)}")
     def load(self): #函数字节码的开头依次store参数
