@@ -1,8 +1,0 @@
-START
-DECLARE a : INTEGER
-a <- 5
-REPEAT
-a <- a-1
-UNTIL a = 0
-
- END

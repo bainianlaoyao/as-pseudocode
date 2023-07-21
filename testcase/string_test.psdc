@@ -1,7 +1,0 @@
-START
-DECLARE a : STRING
-DECLARE b : STRING
-b <- "123"
-a <- 456
-OUTPUT b & a
-END

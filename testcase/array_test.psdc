@@ -1,6 +1,0 @@
-START
-DECLARE a : ARRAY[5] OF INTEGER
-a[5] <- 5 * 5
-OUTPUT a[5]
-
- END
