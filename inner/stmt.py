@@ -1,4 +1,5 @@
 from inner.Node import *
+from inner.Node import Expr, Id
 
 class Stmt(Node):
     _Null = None
@@ -153,6 +154,7 @@ class For(Stmt):
         self.expr = Rel(Word.LE,index,end)
         self.index = index
         self.start = start
+        # self.rel = Rel(Word.LE)
         self.stmt = Seq(s,Set(self.index,Arith(Token('+'),self.index,Constant(1))))
     def gen(self, b: int, a: int):
         label1 = self.newLabel()
@@ -222,6 +224,9 @@ class Set(Stmt):
         else:
             return None
     
+class Inc(Set):
+    def __init__(self, i: Id,delta : int):
+        super().__init__(i, Arith(Token('+'),i,Constant(delta)))
 class SetElem(Stmt):
     def __init__(self, x: Access, y: Expr):
         super().__init__()
@@ -301,3 +306,4 @@ class Break(Stmt):
 
     def gen(self):
         self.emit(f"goto", self.stmt.after)
+
