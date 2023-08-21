@@ -200,6 +200,14 @@ class VirtualMachine:
     def Len(self):
         v = self.pop()
         self.push(len(v))
+    
+    def lcase(self):
+        v = self.pop()
+        self.push(v.lower())
+    
+    def ucase(self):
+        v = self.pop()
+        self.push(v.upper())
         
 def is_decimal_or_integer(string):
     try:

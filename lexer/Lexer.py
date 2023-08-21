@@ -41,11 +41,12 @@ class Lexer:
 
         
         Lexer.reserve(Word('DECLARE',Tag.DECLARE))
-        #四个基本类型
+        #5个基本类型
         Lexer.reserve(Type.Integer)
         Lexer.reserve(Type.Real)
         Lexer.reserve(Type.String)
         Lexer.reserve(Type.Boolean)
+        Lexer.reserve(Type.Char)
     
         Lexer.reserve(Word("ARRAY" , Tag.ARRAY))
         Lexer.reserve(Word("OF",Tag.OF))
@@ -127,6 +128,13 @@ class Lexer:
                         Lexer.peek = '\n'
                 value = value + Lexer.peek
             return String(value)
+        #char
+        if Lexer.peek == '\'':
+            Lexer.readch()
+            value = Lexer.peek
+            if not Lexer.readch('\''):
+                return String(value)
+            return Char(value)
 
         #digit
         if Lexer.peek.isdigit():

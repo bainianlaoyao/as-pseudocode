@@ -7,9 +7,10 @@ from interpreter import *
 import sys
 
 origin_sys_stdiin = sys.stdin
-
+code_file = "testcase/string_test.psdc"
+input_mode = 'stdin'
 if len(sys.argv) > 1:
-    input_mode = 'std'
+    input_mode = 'stdin'
     code_file = sys.argv[-1]
     i = 1
     while i < len(sys.argv): 
@@ -33,8 +34,9 @@ if len(sys.argv) > 1:
                         sys.exit(0)
         i += 1
 else:
-    print("no file")
-    sys.exit(0)
+    if not code_file:
+        print("no file")
+        sys.exit(0)
     
 sys.stdin = open(code_file)
 lex = Lexer()

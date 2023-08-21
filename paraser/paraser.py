@@ -48,6 +48,8 @@ class Paraser:
         s.gen(begin,after)
         s.emitLabel(after)
         self.match(Tag.END)
+        if self.env.builtin:
+            Code.save_builtin_func("builtin")
         #print(self.env.gen_names())
         # return Code.compile_code(),self.names #[None for i in range(self.used)]
 
@@ -463,6 +465,10 @@ class Paraser:
             return x
         elif self.look.tag == Tag.STRING:
             x = Constant(self.look,Type.String)
+            self.move()
+            return x
+        elif self.look.tag == Tag.CHAR:
+            x = Constant(self.look,Type.Char)
             self.move()
             return x
         elif self.look.tag == Tag.TRUE:

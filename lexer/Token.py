@@ -62,6 +62,13 @@ class String(Token):
         super().__init__(Tag.STRING)
     def load(self):
         self.emit("load_constant",self.value)
+
+class Char(Token):
+    def __init__(self, value : str):
+        self.value = value
+        super().__init__(Tag.CHAR)
+    def load(self):
+        self.emit("load_constant",self.value)
 class Word(Token):
     _AND = None
     _OR = None
