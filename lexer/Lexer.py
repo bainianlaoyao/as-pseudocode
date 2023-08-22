@@ -156,7 +156,7 @@ class Lexer:
         #id name
         if Lexer.peek.isalpha():
             name = ''
-            while Lexer.peek.isalpha():
+            while Lexer.peek.isalpha() or Lexer.peek == "_":
                 name = name + Lexer.peek
                 Lexer.readch()
             #check if the name is be reverse

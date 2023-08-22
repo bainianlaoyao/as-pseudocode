@@ -3,6 +3,7 @@ from lexer.Tag import *
 from env import *
 from interpreter.running_frame import *
 import sys
+import random
 class VirtualMachine:
     def __init__(self):
         main_f = Code.frames["main"]
@@ -208,7 +209,18 @@ class VirtualMachine:
     def ucase(self):
         v = self.pop()
         self.push(v.upper())
-        
+    def Ord(self):
+        v = self.pop()
+        self.push(ord(v))
+    def Chr(self):
+        v = self.pop()
+        self.push(chr(v))
+    def Int(self):
+        v = self.pop()
+        self.push(int(v))
+    def Rand(self):
+        v = self.pop()
+        self.push(random.random()*v)
 def is_decimal_or_integer(string):
     try:
         int_value = int(string)
