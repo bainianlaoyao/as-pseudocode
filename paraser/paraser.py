@@ -435,7 +435,7 @@ class Paraser:
     
     def term(self) -> Expr:
         x = self.unary()
-        while self.look.tag in ['*' , '/' , Tag.DIV]:
+        while self.look.tag in ['*' , '/' , Tag.DIV,Tag.MOD]:
             tok = self.look
             self.move()
             x = Arith(tok,x,self.unary())

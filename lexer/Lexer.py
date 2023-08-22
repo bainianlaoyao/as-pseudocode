@@ -26,6 +26,8 @@ class Lexer:
         Lexer.reserve(Word("OR" , Tag.OR))
         Lexer.reserve(Word("NOT", Tag.NOT))
         
+        Lexer.reserve(Word("DIV",Tag.DIV))
+        Lexer.reserve(Word("MOD",Tag.MOD))
 
         Lexer.reserve(Word('WHILE',Tag.WHILE))
         Lexer.reserve(Word('ENDWHILE',Tag.ENDWHILE))
