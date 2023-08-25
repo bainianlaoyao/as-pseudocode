@@ -141,10 +141,12 @@ class Paraser:
             name = self.look
             self.match(Tag.ID)
             if self.look.tag != '(':
-                self.error("syntax error: {self.look.lexeme} is a FUNCTION")
-            self.match('(')
-            args = self.args_in()
-            self.match(')')
+                self.error(f"syntax error: {self.look.lexeme} is a procedure")
+            # self.match('(')
+            # args = self.args_in()
+            # self.match(')')
+            
+            args = self.touple(self.bool)
             return call_procedure(name,args)
         elif t == Tag.FOR:
             self.move()
