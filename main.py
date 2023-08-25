@@ -7,7 +7,7 @@ from interpreter import *
 import sys
 
 origin_sys_stdiin = sys.stdin
-code_file = "testcase/string_test.psdc"
+code_file = "testcase/input.psdc"
 input_mode = 'stdin'
 if len(sys.argv) > 1:
     input_mode = 'stdin'

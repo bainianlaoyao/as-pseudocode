@@ -129,7 +129,21 @@ class Paraser:
             id = self.env.get(tok)
             if id == None:
                 self.error(f"{tok.lexeme} Not declared before access")
-            return INPUT(id)
+            last_acc = None
+            while self.look.tag in ['[','.']:
+                if self.look.tag == '[':
+                    id = self.offset(id)
+                    last_acc = '['
+                else:
+                    id = self.struct(id)
+                    last_acc = '.'
+            # if last_acc == None:
+            #     return Set(id,self.bool())
+            # elif last_acc == '[':
+            #     return SetElem(id,self.bool())
+            # elif last_acc == '.':
+            #     return SetStruct(id,self.bool())
+            return INPUT(id,last_acc)
         elif t == Tag.RETURN:
             if self.env.frames_type[-1] != 1:
                 self.error("RETURN can only exist in FUNCTION block")

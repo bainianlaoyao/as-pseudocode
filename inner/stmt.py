@@ -85,17 +85,30 @@ class Return(Stmt):
         self.expr.load()
         self.emit('Return')
 class INPUT(Stmt):
-    def __init__(self,x : Id):
+    def __init__(self,x : Op, last_acc : str):
         super().__init__()
         self.id = x
+        self.last_acc = last_acc
     def gen(self, b, a):
-        if self.id.scope == 1:
-            op = "store_id_global"
-        else:
-            op = "store_id_local"
-        self.emit('Input',self.id.type.lexeme)
-        self.emit(op, self.id.offset)
-        
+        if self.last_acc == None:
+            if self.id.scope == 1:
+                op = "store_id_global"
+            else:
+                op = "store_id_local"
+            self.emit('Input',self.id.type.lexeme)
+            self.emit(op, self.id.offset)
+        elif self.last_acc == '[':
+            op = 'store_subscr'
+            self.emit('Input',self.id.type.lexeme)
+            self.id.array.load()
+            self.id.index.load()
+            self.emit(op)
+        elif self.last_acc == '.':
+            op = 'store_subscr'
+            self.emit('Input',self.id.type.lexeme)
+            self.id.id_f.load()
+            Num(self.id.index).load()
+            self.emit(op)
 class Output(Stmt):
     def __init__(self, x: list[Expr]):
         super().__init__()
