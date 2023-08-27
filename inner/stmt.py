@@ -59,7 +59,7 @@ class Case(Stmt):
             self.other.gen(l,a)
 
 class call_procedure(Stmt):
-    def __init__(self,name : Word,args):
+    def __init__(self,name : Word,args : list[Expr]):
         super().__init__()
         self.args = args
         self.name = name.lexeme
@@ -68,13 +68,22 @@ class call_procedure(Stmt):
         set_types = Code.frames[name.lexeme].args_type
         if len(self.args) == len(set_types):
             for i in range(len(self.args)):
-                if self.args[i].type is not set_types[i]:
-                     self.error("args type error:arg {i} type error")
+                if self.args[i].type != set_types[i]:
+                     self.error(f"args type error:arg {i} type error")
+                if Type.is_pointer(set_types[i]):
+                    if not isinstance(self.args[i],Id):
+                        self.error("When you use BYREF, args need be a ID")
+                    self.args[i].type = Type.to_pointer(self.args[i].type)
         else:
             self.error(f"args number error, need {len(set_types)}, but given {len(self.args)}")
     def gen(self,b,a): #函数字节码的开头依次store参数
         for i in range(1,len(self.args)+1):
-            self.args[-i].load()
+            if Type.is_pointer(self.args[-i].type):
+                Constant(self.args[-i].offset).load()
+            else:
+                self.args[-i].load()
+        # for i in range(1,len(self.args)+1):
+        #     self.args[-i].load()
         self.emit("call_func",self.name)
 class Return(Stmt):
     def __init__(self, x: Expr):
@@ -237,6 +246,31 @@ class Set(Stmt):
         else:
             return None
     
+class SetPtr(Stmt):
+    def __init__(self, i: Pointer, x: Expr):
+        super().__init__()
+        self.id = i
+        self.expr = x 
+        if SetPtr.check(self.id.type, self.expr.type) == None:
+            self.error("type error")
+    def gen(self, b: int, a: int):
+        self.expr.load()
+        self.id.load_ptr_val()
+        op = "store_ptr_global" if self.id.scope-1 == 1 else "store_ptr_local"
+        self.emit(op)
+
+    @staticmethod
+    def check(p1: Type, p2: Type):
+        if Type.numeric(p1) and Type.numeric(p2):
+            return p1
+        elif p1 == p2 == Type.Boolean:
+            return p1
+        elif p1 == p2 == Type.String:
+            return p1
+        elif p1 == p2:
+            return p1
+        else:
+            return None
 class Inc(Set):
     def __init__(self, i: Id,delta : int):
         super().__init__(i, Arith(Token('+'),i,Constant(delta)))

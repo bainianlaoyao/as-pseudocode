@@ -82,7 +82,14 @@ class VirtualMachine:
         
     def load_id_global(self,v):
         self.push(self.frame.globals[v])
+    
+    def load_ptr_local(self):
+        addr = self.pop()
+        self.push(self.frames[-2].names[addr])
         
+    def load_ptr_global(self):
+        addr = self.pop()
+        self.push(self.frames[-2].globals[addr])        
     #store id
     def store_id_local(self,v):
         x = self.pop()
@@ -95,7 +102,13 @@ class VirtualMachine:
     def store_id_arg(self,v):
         x = self.pop_frame_v(-2)
         self.frame.names[v] = x
-
+    
+    def store_ptr_local(self):
+        v,addr = self.popn(2)
+        self.frames[-2].names[addr] = v
+    def store_ptr_global(self):
+        v,addr = self.popn(2)
+        self.frames[-2].globals[addr] = v
     compare_operators = {
         '<' : operator.lt,
         Tag.LE :  operator.le,

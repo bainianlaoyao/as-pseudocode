@@ -137,12 +137,6 @@ class Paraser:
                 else:
                     id = self.struct(id)
                     last_acc = '.'
-            # if last_acc == None:
-            #     return Set(id,self.bool())
-            # elif last_acc == '[':
-            #     return SetElem(id,self.bool())
-            # elif last_acc == '.':
-            #     return SetStruct(id,self.bool())
             return INPUT(id,last_acc)
         elif t == Tag.RETURN:
             if self.env.frames_type[-1] != 1:
@@ -156,10 +150,7 @@ class Paraser:
             self.match(Tag.ID)
             if self.look.tag != '(':
                 self.error(f"syntax error: {self.look.lexeme} is a procedure")
-            # self.match('(')
-            # args = self.args_in()
-            # self.match(')')
-            
+
             args = self.touple(self.bool)
             return call_procedure(name,args)
         elif t == Tag.FOR:
@@ -245,12 +236,6 @@ class Paraser:
             self.match(Tag.ID)
             if self.look.tag == '(':
                 self.touple(self.arg_id_type)
-            # self.match('(')
-            # self.arg()
-            # while self.look.tag == ',':
-            #     self.match(',')
-            #     self.arg()
-            # self.match(')')
             self.match(Tag.RETURNS)
             type = self.type()
             Code.set_func_type(type)
@@ -262,7 +247,8 @@ class Paraser:
             s.emitLabel(begin)
             s.gen(begin,after)
             s.emitLabel(after)
-
+            s.emit ("load_constant",'None')
+            s.emit("Return")
             self.match(Tag.ENDFUNCTION)
             self.env.pop()
         elif t == Tag.TYPE:
@@ -299,7 +285,7 @@ class Paraser:
             self.env.put(i,id)
             Code.add_names(type)
     
-    def arg_id_type(self):
+    def arg_id_type(self, is_pointer : bool = False):
         id_list = []
         while self.look.tag != ':':
             tok = self.look
@@ -309,8 +295,14 @@ class Paraser:
                 self.move()
         self.match(':')
         type = self.type()
+        # if is_pointer:
+        #     type = Type.to_pointer(type)
         for i in id_list:
-            id = Id(i,type,self.env.get_used(),self.env.get_scope())
+            if is_pointer:
+                type = Type.to_pointer(type)
+                id = Pointer(i,type,self.env.get_used(),self.env.get_scope())
+            else:  
+                id = Id(i,type,self.env.get_used(),self.env.get_scope())
             self.env.put(i,id)
             Code.add_names(type)
             Code.add_func_arg_type(type)
@@ -318,11 +310,40 @@ class Paraser:
     def touple(self,elem_method):
         elems = []
         self.match('(')
-        if self.look.tag != ')':
-            elems.append(elem_method())
-        while self.look.tag != ')':
-            self.match(',')
-            elems.append(elem_method())
+        if elem_method == self.arg_id_type:
+            #对函数定义arg特判
+            is_pointer = False
+            if self.look.tag != ')':
+                
+                match(self.look.tag):
+                    case Tag.BYREF:
+                        is_pointer = True
+                        self.move()
+                    case Tag.BYVAL:
+                        is_pointer = False
+                        self.move()
+                
+            elems.append(elem_method(is_pointer))
+            while self.look.tag != ')':
+                self.match(',')
+                
+                match(self.look.tag):
+                    case Tag.BYREF:
+                        is_pointer = True
+                        self.move()
+                    case Tag.BYVAL:
+                        is_pointer = False
+                        self.move()
+                
+                        
+                elems.append(elem_method(is_pointer))   
+         
+        else:
+            if self.look.tag != ')':
+                elems.append(elem_method())
+            while self.look.tag != ')':
+                self.match(',')
+                elems.append(elem_method())
         self.match(')')
         return elems
         
@@ -385,28 +406,14 @@ class Paraser:
                 last_acc = '.'
         self.match(Tag.ARROW)
         if last_acc == None:
+            if Type.is_pointer(id.type):
+                return SetPtr(id,self.bool())
             return Set(id,self.bool())
         elif last_acc == '[':
             return SetElem(id,self.bool())
         elif last_acc == '.':
             return SetStruct(id,self.bool())
-        # if self.look.tag == Tag.ARROW:
-        #     self.move()
-        #     stmt = Set(id,self.bool())
-        # elif self.look.tag == '[':
-        #     x = self.offset(id)
-        #     if self.look.tag == '.':
-        #         x=self.struct(x)
-        #         self.match(Tag.ARROW)
-        #         stmt = SetStruct(x,self.bool())
-        #     else:
-        #         self.match(Tag.ARROW)
-        #         stmt = SetElem(x,self.bool())
-        # elif self.look.tag == '.':
-        #     x = self.struct(id)
-        #     self.match(Tag.ARROW)
-        #     stmt = SetStruct(x,self.bool())
-        # return stmt
+
 
     def bool(self) -> Expr:
         x = self.join()

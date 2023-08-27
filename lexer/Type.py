@@ -22,6 +22,25 @@ class Type(Word):
         if p == Type.Char or p == Type.Integer or p == Type.Real:
             return True
         return False
+    def is_pointer(p):
+        if p is Type.Integer_p or p is Type.Char_p or p is Type.Real_p or p is Type.String_p or p is Type.Boolean_p:
+            return True
+        else:
+            return False
+    def to_pointer(p):
+        match p:
+            case Type.Integer:
+                return Type.Integer_p
+            case Type.Real:
+                return Type.Real_p
+            case Type.Char:
+                return Type.Char_p
+            case Type.String:
+                return Type.String_p
+            case Type.Boolean:
+                return Type.Boolean_p
+            case _:
+                return None
     def assigh(self):
         return 0
     def max(tok,p1,p2):
@@ -65,6 +84,37 @@ class Type(Word):
         if cls._Boolean is None:
             cls._Boolean = Type('BOOLEAN',Tag.BASIC,1)
         return cls._Boolean
+    
+    @static_property
+    def Integer_p(cls):
+        if getattr(cls, "_Integer_p", None) is None:
+            setattr(cls, "_Integer_p", Type("INTEGER", Tag.BASIC, 1))
+        return getattr(cls, "_Integer_p")
+
+    @static_property
+    def Real_p(cls):
+        if getattr(cls, "_Real_p", None) is None:
+            setattr(cls, "_Real_p", Type("REAL", Tag.BASIC, 1))
+        return getattr(cls, "_Real_p")
+
+    @static_property
+    def Char_p(cls):
+        if getattr(cls, "_Char_p", None) is None:
+            setattr(cls, "_Char_p", Type("CHAR", Tag.BASIC, 1))
+        return getattr(cls, "_Char_p")
+
+    @static_property
+    def String_p(cls):
+        if getattr(cls, "_String_p", None) is None:
+            setattr(cls, "_String_p", Type("STRING", Tag.BASIC, 1))
+        return getattr(cls, "_String_p")
+
+    @static_property
+    def Boolean_p(cls):
+        if getattr(cls, "_Boolean_p", None) is None:
+            setattr(cls, "_Boolean_p", Type("BOOLEAN", Tag.BASIC, 1))
+        return getattr(cls, "_Boolean_p")
+# class Pointer(Type):
     
 class Array(Type):
     of = None

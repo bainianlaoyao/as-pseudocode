@@ -2,6 +2,8 @@
 from lexer import *
 import sys
 
+from lexer import Type, Word
+
 class Node:
     lexline = -1
     name = None
@@ -68,7 +70,7 @@ class BuiltIn(Expr):
         self.emit(self.op.lexeme)
 
 class call_function(Expr):
-    def __init__(self,name : Word,type : Type,args):
+    def __init__(self,name : Word,type : Type,args : list[Expr]):
         super().__init__(name,type)
         self.args = args
         
@@ -77,12 +79,19 @@ class call_function(Expr):
         if len(self.args) == len(set_types):
             for i in range(len(self.args)):
                 if self.args[i].type != set_types[i]:
-                     self.error(F"args type error:arg {i + 1} type error")
+                    self.error(F"args type error:arg {i + 1} type error")
+                if Type.is_pointer(set_types[i]):
+                    if not isinstance(self.args[i],Id):
+                        self.error("When you use BYREF, args need be a ID")
+                    self.args[i].type = Type.to_pointer(self.args[i].type)
         else:
             self.error(f"args number error, need {len(set_types)}, but given {len(self.args)}")
     def load(self): #函数字节码的开头依次store参数
         for i in range(1,len(self.args)+1):
-            self.args[-i].load()
+            if Type.is_pointer(self.args[-i].type):
+                Constant(self.args[-i].offset).load()
+            else:
+                self.args[-i].load()
         self.emit("call_func",self.op.lexeme)
 
 
@@ -92,6 +101,21 @@ class Id(Expr):
         self.offset = offset
         self.scope = scope
     def load(self):
+        if self.scope == 1:#global
+            op = 'load_id_global'
+        else:
+            op = 'load_id_local'
+        self.emit(op,self.offset)
+
+class Pointer(Id):
+    def __init__(self, id: Word, type: Type, offset: int, scope: int):
+        super().__init__(id, type, offset, scope)
+    def load(self):
+        super().load()
+        op = 'load_ptr_global' if self.scope-1 == 1 else 'load_ptr_local'
+        self.emit(op)
+        # self.emit("load_ptr")
+    def load_ptr_val(self):
         if self.scope == 1:#global
             op = 'load_id_global'
         else:

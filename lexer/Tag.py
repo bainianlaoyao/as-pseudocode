@@ -72,3 +72,8 @@ class Tag:
     
     BUILTEIN = 183
     
+    POINTER = 184
+    
+    BYREF = 185
+    BYVAL = 186
+    
