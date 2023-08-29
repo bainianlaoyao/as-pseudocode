@@ -148,10 +148,12 @@ class Paraser:
             self.move()
             name = self.look
             self.match(Tag.ID)
-            if self.look.tag != '(':
-                self.error(f"syntax error: {self.look.lexeme} is a procedure")
+            args = []
+            if self.look.tag == '(':
+                args = self.touple(self.bool)
+                # self.error(f"syntax error: {self.look.lexeme} is a procedure")
 
-            args = self.touple(self.bool)
+            # args = self.touple(self.bool)
             return call_procedure(name,args)
         elif t == Tag.FOR:
             self.move()
@@ -323,7 +325,7 @@ class Paraser:
                         is_pointer = False
                         self.move()
                 
-            elems.append(elem_method(is_pointer))
+                elems.append(elem_method(is_pointer))
             while self.look.tag != ')':
                 self.match(',')
                 
@@ -506,9 +508,11 @@ class Paraser:
             if self.look.lexeme in Code.frames:
                 name  : Word= self.look
                 self.match(Tag.ID)
-                if self.look.tag != '(':
-                    self.error(f"syntax error: {name.lexeme} is a FUNCTION")
-                args = self.touple(self.bool)
+                args = []
+                if self.look.tag == '(':
+                    args = self.touple(self.bool)
+                    # self.error(f"syntax error: {name.lexeme} is a FUNCTION")
+                # args = self.touple(self.bool)
                 return call_function(name,Code.get_func_type(name.lexeme),args)
                 
             id : Id = self.env.get(self.look)

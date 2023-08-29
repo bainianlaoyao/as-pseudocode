@@ -61,7 +61,7 @@ class Lexer:
         Lexer.reserve(Word("ENDPROCEDURE", Tag.ENDPROCEDURE))
         Lexer.reserve(Word("RETURNS", Tag.RETURNS))
         Lexer.reserve(Word("RETURN", Tag.RETURN))
-        Lexer.reserve(Word("call", Tag.CALL))
+        Lexer.reserve(Word("CALL", Tag.CALL))
         Lexer.reserve(Word("TYPE",Tag.TYPE))
         Lexer.reserve(Word("ENDTYPE",Tag.ENDTYPE))
 
