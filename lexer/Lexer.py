@@ -137,7 +137,13 @@ class Lexer:
         if Lexer.peek == '\'':
             Lexer.readch()
             value = Lexer.peek
-            if not Lexer.readch('\''):
+            while not Lexer.readch('\''):
+                if Lexer.peek == '\\':
+                    Lexer.readch()
+                    if Lexer.peek == 'n':
+                        Lexer.peek = '\n'
+                value = value + Lexer.peek
+            if len(value) > 1:
                 return String(value)
             return Char(value)
 
