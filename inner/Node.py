@@ -310,3 +310,13 @@ class Access_struct(Op):
         self.id_f.load()
         Num(self.index).load()
         self.emit('load_subscr')
+        
+class Access_string(Op):
+    def __init__(self, str:Id, index : Expr):
+        super().__init__(Word('[]',Tag.ID),Type.String)
+        self.str = str
+        self.index = index
+    def load(self):
+        self.str.load()
+        self.index.load()
+        self.emit('load_str')

@@ -152,6 +152,10 @@ class VirtualMachine:
     def goto(self,jump):
         self.jump(jump)
     
+    def load_str(self):
+        name,index = self.popn(2)
+        self.push(name[int(index - 1)])
+        
     def load_subscr(self):
         name,index = self.popn(2)
         self.push(name[int(index)])

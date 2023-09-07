@@ -521,7 +521,10 @@ class Paraser:
             self.move()
             while self.look.tag in ['[','.']:
                 if self.look.tag == '[':
-                    id = self.offset(id)
+                    if id.type == Type.String:
+                        id = self.str_offset(id)
+                    else:
+                        id = self.offset(id)
                 elif self.look.tag == '.':
                     id =  self.struct(id)
             return id
@@ -553,6 +556,12 @@ class Paraser:
             a = Access_struct(a,a.type.get(id))
             self.match(Tag.ID)
         return a
+    def str_offset(self, str : Id) -> Access_string:
+        self.move()
+        x = self.bool()
+        self.match(']')
+        return Access_string(str,x);
+        
     def offset(self, a : Id) -> Access:
         i : Expr
         loc : Expr #继承id
