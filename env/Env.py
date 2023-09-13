@@ -85,6 +85,7 @@ class Frame:
 class Code:
     frames = defaultdict(Frame)
     names = Env.names
+    dir_path : str
     
     def emit_code(op:str,v):
         Code.frames[Code.names[-1]].emit_code(op,v)
@@ -113,11 +114,11 @@ class Code:
         for name in Code.frames.keys():
             if name != "main":
                 print(name,is_picklable([name,Code.frames[name]]))
-                with open(f"{folder}/{name}.pkl", "wb") as file:
+                with open(f"{Code.dir_path}/{folder}/{name}.pkl", "wb") as file:
                     pickle.dump([name,Code.frames[name]], file)
     def load_builtin_func(folder_path):
         loaded_objects = []  # 存储加载的对象
-
+        folder_path = f"{Code.dir_path}/{folder_path}"
         # 获取文件夹中的所有文件
         file_names = os.listdir(folder_path)
 

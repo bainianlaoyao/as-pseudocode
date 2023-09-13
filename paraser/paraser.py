@@ -165,16 +165,22 @@ class Paraser:
                 Code.add_names(Type.Integer)
                 self.env.put(tok,id)
             self.match(Tag.ARROW)
-            v : Expr= self.bool()
+            v : Expr= self.expr()
             self.match(Tag.TO)
-            end_v : Expr = self.bool()
+            end_v : Expr = self.expr()
+            step = Constant(1)
+            if self.look.tag == Tag.STEP:
+                self.move()
+                step = self.expr()
+            
+            
             s = self.stmts()
             self.match(Tag.NEXT)
             tok = self.look
             self.match(Tag.ID)
             if self.env.get(tok) != id:
                 self.error("must inc cloest index first")
-            return For(id,v,end_v,s)
+            return For(id,v,end_v,s,step)
         elif t == Tag.CASE:
             self.match(Tag.CASE)
             self.match(Tag.OF)
@@ -470,6 +476,9 @@ class Paraser:
             tok = self.look
             self.move()
             return Not(tok,self.unary())
+        elif self.look.tag == '-':
+            self.move()
+            return Arith(Token('*'),Constant(-1),self.factor())
         else:
             return self.factor()
     

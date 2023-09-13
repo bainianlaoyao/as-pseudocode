@@ -67,6 +67,7 @@ class Lexer:
 
         Lexer.reserve(Word("FOR",Tag.FOR))
         Lexer.reserve(Word("TO",Tag.TO))
+        Lexer.reserve(Word("STEP",Tag.STEP))
         Lexer.reserve(Word("NEXT",Tag.NEXT))
         
         Lexer.reserve(Word("CASE",Tag.CASE))
@@ -149,6 +150,7 @@ class Lexer:
 
         #digit
         if Lexer.peek.isdigit():
+            
             value = 0
             while Lexer.peek.isdigit():
                 value = 10 * value + int(Lexer.peek)

@@ -4,6 +4,8 @@ from env import *
 from interpreter.running_frame import *
 import sys
 import random
+import math
+
 class VirtualMachine:
     def __init__(self):
         main_f = Code.frames["main"]
@@ -15,7 +17,7 @@ class VirtualMachine:
     def error(self,msg : str):
         print(f"Error message: {msg}")
         sys.exit(0)
-        
+
     def run_code(self):
         #print("actual print during code run:")
         
@@ -238,6 +240,13 @@ class VirtualMachine:
     def Rand(self):
         v = self.pop()
         self.push(random.random()*v)
+    def for_rel_change_sign(self):
+        step = self.pop()
+        e2 = self.pop()
+        e1 = self.pop()
+        self.push(math.copysign(e1,step))
+        self.push(math.copysign(e2,step))
+        
 def is_decimal_or_integer(string):
     try:
         int_value = int(string)

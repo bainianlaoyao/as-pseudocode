@@ -171,13 +171,12 @@ class Else(If):
         self.emitLabel(label2)
         self.stmt2.gen(label2, a)
 class For(Stmt):
-    def __init__(self,index : Id, start:Expr,end:Expr,s : Stmt):
-        super().__init__()
-        self.expr = Rel(Word.LE,index,end)
+    def __init__(self,index : Id, start:Expr,end:Expr,s : Stmt,step : Expr):
+        self.expr = For_rel(index,end,step)
         self.index = index
         self.start = start
         # self.rel = Rel(Word.LE)
-        self.stmt = Seq(s,Set(self.index,Arith(Token('+'),self.index,Constant(1))))
+        self.stmt = Seq(s,Set(self.index,Arith(Token('+'),self.index,step)))
     def gen(self, b: int, a: int):
         label1 = self.newLabel()
         Set(self.index,self.start).gen(b,label1)

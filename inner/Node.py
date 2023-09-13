@@ -2,7 +2,7 @@
 from lexer import *
 import sys
 
-from lexer import Type, Word
+from lexer import Token, Type, Word
 
 class Node:
     lexline = -1
@@ -137,6 +137,7 @@ class Arith(Op): #双目运算符
     expr2 : Expr
     def __init__(self,tok : Token,expr1 : Expr,expr2 : Expr):
         super().__init__(tok,None) # type defined by two expr
+       
         self.type = Type.max(tok,expr1.type,expr2.type)
         if self.type == None:
             self.error('type error')
@@ -147,6 +148,7 @@ class Arith(Op): #双目运算符
     def to_string(self):
         return self.expr1.to_string() + self.op.to_string() + self.expr2.to_string()
     def load(self):
+
         self.expr1.load()
         self.expr2.load()
         self.emit('arith_op',self.op.tag)
@@ -277,7 +279,18 @@ class Rel(Logical):
         # self.op.load()
         # test = a.to_string() + self.op.to_string() + b.to_string()
         self.emitjumps('',true_out,false_out)
-
+class For_rel(Rel):
+    def __init__(self, e1: Expr, e2: Expr,step:Expr):
+        super().__init__(Word.LE, e1, e2)
+        self.step = step
+    def jumping(self,true_out,false_out):
+        self.expr1.load()
+        self.expr2.load()
+        self.step.load()
+        self.emit("for_rel_change_sign")
+        self.emit("compare_op",self.op.tag)
+        self.emitjumps('',true_out,false_out)
+        
 
 class Access(Op):
     array : Id

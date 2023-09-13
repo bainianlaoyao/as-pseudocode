@@ -77,3 +77,4 @@ class Tag:
     BYREF = 185
     BYVAL = 186
     
+    STEP = 187
