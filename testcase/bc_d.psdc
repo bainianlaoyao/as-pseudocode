@@ -1,0 +1,5 @@
+START
+DECLARE a : INTEGER
+a <- 6
+@(a,"output")@
+END

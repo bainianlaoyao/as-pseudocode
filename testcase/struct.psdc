@@ -1,0 +1,12 @@
+START
+    TYPE student
+        DECLARE ID : INTEGER
+        DECLARE club : ARRAY[3] OF INTEGER
+    ENDTYPE
+
+    DECLARE members : ARRAY[10] OF student
+
+    members[1].club[1] <- 2
+    OUTPUT  members[1].club[1]
+END
+

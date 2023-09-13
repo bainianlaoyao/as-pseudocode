@@ -1,0 +1,5 @@
+START
+DECLARE a : INTEGER 
+a <- (11 - 1) + 10 * 5
+OUTPUT a
+END

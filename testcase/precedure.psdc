@@ -1,0 +1,7 @@
+START
+PROCEDURE test(a : INTEGER)
+    OUTPUT a + 10
+ENDPROCEDURE
+
+call test(5)
+END

@@ -1,0 +1,9 @@
+START
+DECLARE A,B,C : INTEGER
+
+A<-4
+B<-5
+OUTPUT B
+
+
+END

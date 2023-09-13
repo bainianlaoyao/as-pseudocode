@@ -1,0 +1,8 @@
+START
+DECLARE t,res : STRING
+FOR i<-1 TO 3
+    INPUT t
+    res <- res & t
+NEXT i
+OUTPUT res
+END

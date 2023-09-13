@@ -1,0 +1,16 @@
+START
+DECLARE a : ARRAY[5] OF INTEGER
+DECLARE index : INTEGER
+a[1] <- 1
+a[2] <- 2
+a[3] <- 3
+a[4] <- 4
+a[5] <- 5
+
+index <- 1
+WHILE index < 6 DO
+    OUTPUT a[index]
+    OUTPUT " " 
+    index <- index + 1
+ENDWHILE
+END

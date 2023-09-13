@@ -1,0 +1,9 @@
+START
+FOR i <- 1 TO 10
+    FOR j <- 1 TO 10
+        OUTPUT i*j 
+    NEXT j
+NEXT i
+
+
+END

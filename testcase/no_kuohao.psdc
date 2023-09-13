@@ -1,0 +1,26 @@
+START
+PROCEDURE Main
+    DECLARE NUM : ARRAY [1:4] OF INTEGER
+    DECLARE SearchNum : INTEGER
+    DECLARE FoundIndex : INTEGER
+    DECLARE i : INTEGER
+    FoundIndex <- 0
+    FOR i <- 1 TO 4
+        INPUT NUM[i]
+    NEXT i
+    INPUT SearchNum
+    FOR i <- 1 TO 4
+        IF NUM[i] = SearchNum
+            THEN
+                FoundIndex <- i
+        ENDIF
+    NEXT i
+    IF FoundIndex = 0 THEN
+        OUTPUT "NOT fOUND"
+    ELSE
+        OUTPUT SearchNum
+    ENDIF
+ENDPROCEDURE
+
+CALL Main()
+END 

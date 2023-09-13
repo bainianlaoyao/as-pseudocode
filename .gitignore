@@ -1,8 +1,8 @@
 *.pyc
-*.psdc
+
 epq
 experiment
-testcase
+builtin_source
 build
 dist
 venv

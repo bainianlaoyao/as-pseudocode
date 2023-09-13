@@ -1,0 +1,7 @@
+START
+DECLARE a : INTEGER
+WHILE TRUE DO
+    a <- a + 1
+ENDWHILE
+
+ END
