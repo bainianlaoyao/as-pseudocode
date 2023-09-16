@@ -182,7 +182,6 @@ class Constant(Expr):
         if cls._FALSE is None:
             cls._FALSE = Constant(Word.FALSE,Type.Boolean)
         return cls._FALSE
-    
     def jumping(self, true_out, false_out):
         if self == Constant.TRUE and true_out != 0:
             self.emit(f"goto",true_out)

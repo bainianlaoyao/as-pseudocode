@@ -2,15 +2,14 @@ from lexer import *
 from paraser.paraser import *
 from interpreter import *
 # if __name__ == '__main__':
-
-from wrapt_timeout_decorator import *
+import signal
 
 import sys
 if __name__ == "__main__": 
     Code.dir_path = os.path.dirname(os.path.abspath(__file__))
     
     origin_sys_stdiin = sys.stdin
-    code_file = "testcase/pop_sort.psdc"
+    code_file = Code.dir_path + "/testcase/OUTPUT.psdc"
     input_mode = 'stdin'
     if len(sys.argv) > 1:
         input_mode = 'stdin'
@@ -45,23 +44,24 @@ if __name__ == "__main__":
     lex = Lexer()
     parse = Paraser(lex)
     parse.program()
-    
-    print(Code.dir_path)
+    vm = VirtualMachine()
+    # print(Code.dir_path)
     if input_mode == "stdin":
         sys.stdin = origin_sys_stdiin
     elif input_mode == "file":
         sys.stdin = open(input_file)
         
     Code.compile_code()
-    vm = VirtualMachine()
-    @timeout(20)
-    def run_timer(vm : VirtualMachine):
-        vm.run_code()
-        
-        
-    try:
-        run_timer(vm)
-    except TimeoutError:
-        vm.error("timeout! Program running longer than 5 seconds, check if there is infinite loop in your code.")
+    def signal_handler(signum, frame):
+        raise Exception("Timed out!")
 
+    signal.signal(signal.SIGALRM, signal_handler)
+    signal.alarm(30)   # Ten seconds
+    
+    try:
+        vm.run_code()
+    except Exception:
+        print()
+        print("Program running longer than 30 seconds, check if there is infinite loop in your code.")
+    
     sys.exit(0)
