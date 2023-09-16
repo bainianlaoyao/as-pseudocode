@@ -472,7 +472,7 @@ class Paraser:
             x = Arith(tok,x,self.unary())
         return x
     def unary(self) -> Expr:
-        if self.look.tag == '!':
+        if self.look.tag == Tag.NOT:
             tok = self.look
             self.move()
             return Not(tok,self.unary())
