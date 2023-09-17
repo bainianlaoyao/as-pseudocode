@@ -188,7 +188,12 @@ class VirtualMachine:
 
     def output(self):
         v = self.pop()
-        print(v,end = '')
+        if v == True:
+            print("TRUE",end='')
+        elif v == False:
+            print("FALSE",end='')
+        else:
+            print(v,end = '')
 
     def MID(self):
         s,i,l = self.popn(3)
