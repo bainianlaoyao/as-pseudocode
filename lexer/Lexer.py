@@ -110,6 +110,7 @@ class Lexer:
                 Lexer.peek = ' '
                 return Word.LE
             elif next == '>':
+                Lexer.peek = ' '
                 return Word.NE 
             else:
                 Lexer.peek = ' '

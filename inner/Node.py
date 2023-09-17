@@ -45,7 +45,7 @@ class Expr(Node):
     def load(self):
         self.op.load()
     def jumping(self,true_out,false_out):
-        self.emit(Expr.emitjumps(self.to_string(),true_out,false_out))
+        self.emitjumps('',true_out,false_out)
         pass
     def emitjumps(self,test : str, true_out : int,false_out : int):
         #if out == 0, mean through
@@ -106,6 +106,15 @@ class Id(Expr):
         else:
             op = 'load_id_local'
         self.emit(op,self.offset)
+    def jumping(self, true_out, false_out):
+        # if self.scope == 1:#global
+        #     op = 'load_id_global'
+        # else:
+        #     op = 'load_id_local'
+        # self.emit(op,self.offset)
+        self.load()
+        self.emitjumps('',true_out,false_out)
+        
 
 class Pointer(Id):
     def __init__(self, id: Word, type: Type, offset: int, scope: int):
@@ -187,7 +196,14 @@ class Constant(Expr):
             self.emit(f"goto",true_out)
         elif self == Constant.FALSE and false_out != 0:
             self.emit(f"goto",false_out)
-
+    # def load(self):
+    #     if self.type != Type.Boolean:
+    #         self.op.load()
+    #         return
+    #     if self.op == Word.TRUE:
+    #         self.emit("load_constant",True)
+    #     else:
+    #         self.emit("load_constant",False)
 class Logical(Expr):#AND OR NOT
     expr1 : Expr
     expr2 : Expr
@@ -216,17 +232,7 @@ class Logical(Expr):#AND OR NOT
         self.emitLabel(f)
         self.emit("load_constant",False)
         self.emitLabel(a)
-    def gen(self):
-        f : int = self.newLabel()
-        a : int = self.newLabel()
-        temp : Temp = Temp(self.type)
-        self.jumping(0,f)
-        self.emit(temp.to_string() + " = TRUE")
-        self.emit(f"goto L{a}")
-        self.emitLabel(f)
-        self.emit(temp.to_string() + " = False")
-        self.emitLabel(a)
-        return temp
+
     def to_string(self):
         return self.expr1.to_string()  + self.op.to_string() + self.expr2.to_string()
     
@@ -255,6 +261,7 @@ class Not(Logical):
         super().__init__(tok,e1,e1)
     def jumping(self, true_out, false_out):
         label = false_out if false_out != 0 else self.newLabel()
+        # self.expr1.load()
         self.expr1.jumping(label,true_out)
         
 class Rel(Logical):
