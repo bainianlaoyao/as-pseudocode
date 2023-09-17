@@ -87,7 +87,7 @@ class Word(Token):
         super().__init__(tag)
         self.lexeme = lexeme
     def to_string(self):
-        return f"<{self.lexeme},{self.tag}>"
+        return f"<{self.lexeme}>"
 
     def load(self):
         self.emit(f"load_constant",self.lexeme)

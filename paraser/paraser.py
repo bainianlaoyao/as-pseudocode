@@ -128,7 +128,7 @@ class Paraser:
             self.match(Tag.ID)
             id = self.env.get(tok)
             if id == None:
-                self.error(f"{tok.lexeme} Not declared before access")
+                self.error(f"{tok.to_string()} Not declared before access")
             last_acc = None
             while self.look.tag in ['[','.']:
                 if self.look.tag == '[':

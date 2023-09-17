@@ -99,7 +99,16 @@ class Lexer:
             elif Lexer.peek == '\n':
                 Lexer.line += 1
             Lexer.readch()
+        if Lexer.peek == "/":
+            if Lexer.readch('/'):
+                while True:
+                    if Lexer.readch('\n'):
+                        Lexer.readch()
+                        break
         
+                    
+                    
+            
         if Lexer.peek == '<':       #<- or <= or <
             Lexer.readch()
             next = Lexer.peek
