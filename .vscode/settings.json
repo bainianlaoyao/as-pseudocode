@@ -1,3 +1,3 @@
 {
-    "code-runner.customCommand": "$path = $dir + \"$fileName\"; echo $path ;python \"D:\\玩\\as-pseudocode\\main.py\"  $path"
+    "code-runner.customCommand": "path=\"$dir$fileName\" ;echo \"$path\" ;python3 \"main.py\" \"$path\""
 }

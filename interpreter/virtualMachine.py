@@ -5,9 +5,10 @@ from interpreter.running_frame import *
 import sys
 import random
 import math
-
+from typing import Dict, TextIO
 class VirtualMachine:
     def __init__(self):
+        self.open_files : Dict[str, TextIO] = {}
         main_f = Code.frames["main"]
         
         self.frames = [rFrame(main_f.code,main_f.names,main_f.names)]
@@ -221,6 +222,31 @@ class VirtualMachine:
             if len(v) != 1:
                 self.error("input value not accept by type CHAR")
         self.push(v)
+        
+    def open_file(self,mode):
+        file_name = self.pop()
+        match mode:
+            case "READ":
+                mode = "r"
+            case "WRITE":
+                mode = "w+"
+            case "APPEND":
+                mode = "a"
+        try :
+            file = open("user_files/" + file_name,mode)
+            self.open_files[file_name] = file
+        except FileNotFoundError:
+            self.error(f"file <{file_name}> not found, please check")
+    def read_file(self):
+        file_name = self.pop()
+        try:
+            file = self.open_files[file_name]
+            line = file.readline()
+            if line == '':
+                self.error(f"file <{file_name}> is be read when already reach EOF")
+            self.push(line)
+        except FileNotFoundError:
+            self.error(f"file <{file_name}> not found, please check")
         
     def Len(self):
         v = self.pop()

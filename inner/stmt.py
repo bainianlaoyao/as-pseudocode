@@ -33,6 +33,46 @@ class ByteCode(Stmt):
         for i in self.args:
             i.load()
         self.emit(self.op.op.value)
+
+class Open_file(Stmt):
+    def __init__(self, name : Expr, mode : Word):
+        super().__init__()
+        if name.type != Type.String:
+            self.error("name should be STRING")
+        self.file = name
+        self.mode = mode
+    def gen(self,a,b):
+        self.file.load()
+        self.emit("open_file",self.mode.lexeme)
+class Read_file(Stmt):
+    def __init__(self, name : Expr,id : Id, last_acc : str):
+        super().__init__()
+        if name.type != Type.String:
+            self.error("name should be STRING")
+        if id.type != Type.String:
+            self.error("id should be type STRING")
+        self.file = name
+        self.id = id
+        self.last_acc= last_acc
+    def gen(self,a,b):
+        self.file.load()
+        self.emit("read_file")
+        if self.last_acc == None:
+            if self.id.scope == 1:
+                op = "store_id_global"
+            else:
+                op = "store_id_local"
+            self.emit(op, self.id.offset)
+        elif self.last_acc == '[':
+            op = 'store_subscr'
+            self.id.array.load()
+            self.id.index.load()
+            self.emit(op)
+        elif self.last_acc == '.':
+            op = 'store_subscr'
+            self.id.id_f.load()
+            Num(self.id.index).load()
+            self.emit(op)
 class Case(Stmt):
     def __init__(self,target:Expr,cases : list,stmts:list, other : Stmt):
         super().__init__()

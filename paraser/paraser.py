@@ -2,6 +2,7 @@ from inner import *
 from lexer.Type import *
 from env.Env import *
 import sys
+from typing import Tuple
 
 class Paraser:
     look:Token #向前看符号
@@ -124,19 +125,20 @@ class Paraser:
             return Output(bools)
         elif t == Tag.INPUT:
             self.match(Tag.INPUT)
-            tok : Word  = self.look
-            self.match(Tag.ID)
-            id = self.env.get(tok)
-            if id == None:
-                self.error(f"{tok.to_string()} Not declared before access")
-            last_acc = None
-            while self.look.tag in ['[','.']:
-                if self.look.tag == '[':
-                    id = self.offset(id)
-                    last_acc = '['
-                else:
-                    id = self.struct(id)
-                    last_acc = '.'
+            # tok : Word  = self.look
+            # self.match(Tag.ID)
+            # id = self.env.get(tok)
+            # if id == None:
+            #     self.error(f"{tok.to_string()} Not declared before access")
+            # last_acc = None
+            # while self.look.tag in ['[','.']:
+            #     if self.look.tag == '[':
+            #         id = self.offset(id)
+            #         last_acc = '['
+            #     else:
+            #         id = self.struct(id)
+            #         last_acc = '.'
+            id,last_acc = self.id_get()
             return INPUT(id,last_acc)
         elif t == Tag.RETURN:
             if self.env.frames_type[-1] != 1:
@@ -198,7 +200,23 @@ class Paraser:
             else:
                 other = None
             self.match(Tag.ENDCASE)
-            return Case(target,cases,stmts,other)  
+            return Case(target,cases,stmts,other)
+        elif t == Tag.OPENFILE:
+            self.move()
+            file_identifier = self.bool()
+            self.match(Tag.FOR)
+            tok : Token = self.look
+            if tok.tag not in [Tag.READ,Tag.APPEND,Tag.WRITE]:
+                self.error("only support read, write, append")
+            self.move()
+            return Open_file(file_identifier,tok)
+        elif t == Tag.READFILE:
+            self.move()
+            file_identifier = self.bool()
+            self.match(',')
+            id, last_acc = self.id_get()
+            return Read_file(file_identifier,id,last_acc)
+
         elif t == '@':
             self.move()
             args = self.touple(self.bool)
@@ -399,6 +417,18 @@ class Paraser:
 
     def assigh(self):
         stmt : Stmt
+        id, last_acc = self.id_get()
+        self.match(Tag.ARROW)
+        if last_acc == None:
+            if Type.is_pointer(id.type):
+                return SetPtr(id,self.bool())
+            return Set(id,self.bool())
+        elif last_acc == '[':
+            return SetElem(id,self.bool())
+        elif last_acc == '.':
+            return SetStruct(id,self.bool())
+
+    def id_get(self) -> Tuple[Id, str]:
         t : Token = self.look
         self.match(Tag.ID)
         id = self.env.get(t)
@@ -412,15 +442,7 @@ class Paraser:
             else:
                 id = self.struct(id)
                 last_acc = '.'
-        self.match(Tag.ARROW)
-        if last_acc == None:
-            if Type.is_pointer(id.type):
-                return SetPtr(id,self.bool())
-            return Set(id,self.bool())
-        elif last_acc == '[':
-            return SetElem(id,self.bool())
-        elif last_acc == '.':
-            return SetStruct(id,self.bool())
+        return id,last_acc
 
 
     def bool(self) -> Expr:

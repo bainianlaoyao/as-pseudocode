@@ -1,3 +1,10 @@
 START
-OUTPUT 1 = 2
+DECLARE line : STRING
+OPENFILE 'file.txt' FOR READ
+READFILE 'file.txt',line
+OUTPUT line
+READFILE 'file.txt',line
+OUTPUT line
+READFILE 'file.txt',line
+OUTPUT line
 END

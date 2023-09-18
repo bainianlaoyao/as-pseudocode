@@ -79,6 +79,12 @@ class Lexer:
         Lexer.reserve(Word("BYREF",Tag.BYREF))
         Lexer.reserve(Word("BYVAL",Tag.BYVAL))
         
+        Lexer.reserve(Word("READ",Tag.READ))
+        Lexer.reserve(Word("WRITE",Tag.WRITE))
+        Lexer.reserve(Word("APPEND",Tag.APPEND))
+        Lexer.reserve(Word("OPENFILE",Tag.OPENFILE))
+        Lexer.reserve(Word("READFILE",Tag.READFILE))
+        
     def readch(*char):
         if not char: # 没有传入参数
             Lexer.peek = sys.stdin.read(1)
