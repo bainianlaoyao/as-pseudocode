@@ -1,0 +1,8 @@
+builtin
+START
+    FUNCTION TO_UPPER(s : STRING) RETURNS STRING
+        @(s,"ucase")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT TO_UPPER("abvd1")
+END

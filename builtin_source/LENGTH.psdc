@@ -1,0 +1,8 @@
+builtin
+START
+    FUNCTION LENGTH(s : STRING) RETURNS INTEGER
+        @(s,"Len")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT LENGTH("1234")
+END

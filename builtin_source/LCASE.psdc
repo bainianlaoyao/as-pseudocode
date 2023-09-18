@@ -1,0 +1,8 @@
+builtin
+START
+    FUNCTION LCASE(c : CHAR) RETURNS CHAR
+        @(c,"lcase")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT LCASE('A')
+END

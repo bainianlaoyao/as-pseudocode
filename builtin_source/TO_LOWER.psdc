@@ -1,0 +1,8 @@
+builtin
+START
+    FUNCTION TO_LOWER(s : STRING) RETURNS STRING
+        @(s,"lcase")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT TO_LOWER("ABvd1")
+END

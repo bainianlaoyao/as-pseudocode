@@ -1,0 +1,8 @@
+builtin
+START
+    FUNCTION CHR(c : INTEGER) RETURNS CHAR
+        @(c,"Chr")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT CHR(98)
+END

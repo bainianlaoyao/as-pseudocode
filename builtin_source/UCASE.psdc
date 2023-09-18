@@ -1,0 +1,8 @@
+builtin
+START
+    FUNCTION UCASE(c : CHAR) RETURNS CHAR
+        @(c,"ucase")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT UCASE('z')
+END

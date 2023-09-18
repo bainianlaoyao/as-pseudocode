@@ -1,0 +1,8 @@
+builtin
+START
+    FUNCTION INT(n : REAL) RETURNS INTEGER
+        @(n,"Int")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT INT(20.55)
+END

@@ -1,0 +1,8 @@
+builtin
+START
+    FUNCTION ASC(c : CHAR) RETURNS INTEGER
+        @(c,"Ord")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT ASC('A')
+END

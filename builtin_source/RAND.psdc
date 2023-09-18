@@ -1,0 +1,8 @@
+builtin
+START
+    FUNCTION RAND(n : INTEGER) RETURNS REAL
+        @(n,"Rand")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT RAND(20)
+END
