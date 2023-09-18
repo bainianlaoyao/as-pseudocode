@@ -1,10 +1,9 @@
 START
-DECLARE line : STRING
-OPENFILE 'file.txt' FOR READ
-READFILE 'file.txt',line
-OUTPUT line
-READFILE 'file.txt',line
-OUTPUT line
-READFILE 'file.txt',line
-OUTPUT line
+DECLARE n : REAL
+INPUT n
+IF n > 0 THEN
+    OUTPUT "Its a pos"
+ELSE
+    OUTPUT "Its not"
+ENDIF
 END

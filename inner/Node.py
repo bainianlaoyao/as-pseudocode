@@ -273,6 +273,8 @@ class Rel(Logical):
             return None
         elif p1 == p2:
             return Type.Boolean
+        elif Type.numeric(p1) and Type.numeric(p2):
+            return Type.Boolean
         else:
             return None
     def jumping(self, true_out, false_out):
