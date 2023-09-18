@@ -240,7 +240,7 @@ class VirtualMachine:
             file = open("user_files/" + file_name,mode)
             self.open_files[file_name] = file
         except FileNotFoundError:
-            self.error(f"file <{file_name}> not found, please check")
+            self.error(f"file <{file_name}> not be opened, please check")
     def read_file(self):
         file_name = self.pop()
         try:
@@ -250,24 +250,37 @@ class VirtualMachine:
                 self.error(f"file <{file_name}> is be read when already reach EOF")
             self.push(line)
         except FileNotFoundError:
-            self.error(f"file <{file_name}> not found, please check")
+            self.error(f"file <{file_name}> not be opened, please check")
     def write_file(self):
         file_name, data = self.popn(2)
-        try:
-            file = self.open_files[file_name]
-            if not file.writable():
-                self.error(f"file <{file_name}> is not writable") 
-            file.write(data + '\n')
-        except FileNotFoundError:
-            self.error(f"file <{file_name}> not found, please check")
+
+        file = self.open_files.get(file_name,None)
+        if file == None:
+            self.error(f"file <{file_name}> not be opened, please check")
+        if not file.writable():
+            self.error(f"file <{file_name}> is not writable") 
+        file.write(data + '\n')
+        
     def close_file(self):
         file_name = self.pop()
-        try:
-            file = self.open_files[file_name]
-            file.close()
-            del self.open_files[file_name]
-        except FileNotFoundError:
-            self.error(f"file <{file_name}> not found, please check")
+    
+        file = self.open_files.get(file_name,None)
+        if file == None:
+            self.error(f"file <{file_name}> not be opened, please check")
+        file.close()
+        del self.open_files[file_name]
+    
+    def eof(self):
+        file_name = self.pop()
+        file = self.open_files.get(file_name,None)
+        if file == None:
+            self.error(f"file <{file_name}> not be opened, please check")
+        current_pos = file.tell()
+        file.seek(0, 2)  # 将文件指针移动到文件末尾
+        end_pos = file.tell()
+        file.seek(current_pos)  # 将文件指针恢复到原来的位置
+        self.push(current_pos == end_pos)
+    
     def Len(self):
         v = self.pop()
         self.push(len(v))

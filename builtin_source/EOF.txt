@@ -1,0 +1,7 @@
+builtin
+START
+    FUNCTION EOF(file : STRING) RETURNS BOOLEAN
+        @(file,"eof")@
+        @("Return")@
+    ENDFUNCTION
+END

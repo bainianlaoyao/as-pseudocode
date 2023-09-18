@@ -93,6 +93,9 @@ class call_function(Expr):
             else:
                 self.args[-i].load()
         self.emit("call_func",self.op.lexeme)
+    def jumping(self,true_out,false_out):
+        self.load()
+        self.emitjumps('',true_out,false_out)
 
 
 class Id(Expr):
