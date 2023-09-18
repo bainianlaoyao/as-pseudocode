@@ -87,10 +87,10 @@ class Word(Token):
         super().__init__(tag)
         self.lexeme = lexeme
     def to_string(self):
-        return f"<{self.lexeme},{self.tag}>"
+        return f"<{self.lexeme}>"
 
     def load(self):
-        self.emit(f"compare {self.tag}({self.lexeme})")
+        self.emit(f"load_constant",self.lexeme)
     
     @static_property
     def AND(cls):

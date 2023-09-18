@@ -5,9 +5,10 @@ from interpreter.running_frame import *
 import sys
 import random
 import math
-
+from typing import Dict, TextIO
 class VirtualMachine:
     def __init__(self):
+        self.open_files : Dict[str, TextIO] = {}
         main_f = Code.frames["main"]
         
         self.frames = [rFrame(main_f.code,main_f.names,main_f.names)]
@@ -31,6 +32,10 @@ class VirtualMachine:
                 code_fn()
             else:
                 code_fn(v)
+        if len(self.open_files) > 0:
+            for name in self.open_files.keys():
+                print(name)
+            self.error("file(s) above not be closed when program end")
     def make_frame(self,name):
         f = Code.frames[name]
         return rFrame(f.code,f.names,self.frame.globals)
@@ -188,7 +193,12 @@ class VirtualMachine:
 
     def output(self):
         v = self.pop()
-        print(v,end = '')
+        if v == True:
+            print("TRUE",end='')
+        elif v == False:
+            print("FALSE",end='')
+        else:
+            print(v,end = '')
 
     def MID(self):
         s,i,l = self.popn(3)
@@ -217,6 +227,47 @@ class VirtualMachine:
                 self.error("input value not accept by type CHAR")
         self.push(v)
         
+    def open_file(self,mode):
+        file_name = self.pop()
+        match mode:
+            case "READ":
+                mode = "r"
+            case "WRITE":
+                mode = "w+"
+            case "APPEND":
+                mode = "a"
+        try :
+            file = open("user_files/" + file_name,mode)
+            self.open_files[file_name] = file
+        except FileNotFoundError:
+            self.error(f"file <{file_name}> not found, please check")
+    def read_file(self):
+        file_name = self.pop()
+        try:
+            file = self.open_files[file_name]
+            line = file.readline()
+            if line == '':
+                self.error(f"file <{file_name}> is be read when already reach EOF")
+            self.push(line)
+        except FileNotFoundError:
+            self.error(f"file <{file_name}> not found, please check")
+    def write_file(self):
+        file_name, data = self.popn(2)
+        try:
+            file = self.open_files[file_name]
+            if not file.writable():
+                self.error(f"file <{file_name}> is not writable") 
+            file.write(data + '\n')
+        except FileNotFoundError:
+            self.error(f"file <{file_name}> not found, please check")
+    def close_file(self):
+        file_name = self.pop()
+        try:
+            file = self.open_files[file_name]
+            file.close()
+            del self.open_files[file_name]
+        except FileNotFoundError:
+            self.error(f"file <{file_name}> not found, please check")
     def Len(self):
         v = self.pop()
         self.push(len(v))

@@ -1,3 +1,8 @@
 START
-OUTPUT 1,2,3
+DECLARE line : STRING
+OPENFILE 'file.txt' FOR WRITE
+WRITEFILE 'file.txt', "this 1 line"
+WRITEFILE 'file.txt', "this 3 line"
+
+CLOSEFILE 'file.txt'
 END

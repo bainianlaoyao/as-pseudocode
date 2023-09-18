@@ -24,7 +24,7 @@ class Env:
             for name,obj in builtins:
                 Code.frames[name] = obj
         except FileNotFoundError:
-            pass
+            print("builtin function not avaliable")
         
         
         self.push('main',0)
@@ -114,14 +114,12 @@ class Code:
         for name in Code.frames.keys():
             if name != "main":
                 print(name,is_picklable([name,Code.frames[name]]))
-                with open(f"{Code.dir_path}/{folder}/{name}.pkl", "wb") as file:
+                with open(f"{folder}/{name}.pkl", "wb") as file:
                     pickle.dump([name,Code.frames[name]], file)
     def load_builtin_func(folder_path):
         loaded_objects = []  # 存储加载的对象
-        folder_path = f"{Code.dir_path}/{folder_path}"
         # 获取文件夹中的所有文件
         file_names = os.listdir(folder_path)
-
         # 遍历文件夹中的所有文件
         for file_name in file_names:
             file_path = os.path.join(folder_path, file_name)

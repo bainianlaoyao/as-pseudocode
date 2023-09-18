@@ -78,3 +78,12 @@ class Tag:
     BYVAL = 186
     
     STEP = 187
+    
+    READ = 188
+    WRITE = 189
+    APPEND = 190
+    OPENFILE = 191
+    READFILE = 192
+    WRITEFILE = 193
+    CLOSEFILE = 194
+    

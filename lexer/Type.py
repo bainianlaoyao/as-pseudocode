@@ -19,7 +19,7 @@ class Type(Word):
         self.width = w
         
     def numeric(p):
-        if p == Type.Char or p == Type.Integer or p == Type.Real:
+        if p == Type.Integer or p == Type.Real:
             return True
         return False
     def is_pointer(p):

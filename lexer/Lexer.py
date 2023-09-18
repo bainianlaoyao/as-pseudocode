@@ -79,6 +79,15 @@ class Lexer:
         Lexer.reserve(Word("BYREF",Tag.BYREF))
         Lexer.reserve(Word("BYVAL",Tag.BYVAL))
         
+        Lexer.reserve(Word("READ",Tag.READ))
+        Lexer.reserve(Word("WRITE",Tag.WRITE))
+        Lexer.reserve(Word("APPEND",Tag.APPEND))
+        Lexer.reserve(Word("OPENFILE",Tag.OPENFILE))
+        Lexer.reserve(Word("READFILE",Tag.READFILE))
+        Lexer.reserve(Word("WRITEFILE",Tag.WRITEFILE))
+        Lexer.reserve(Word("CLOSEFILE",Tag.CLOSEFILE))
+
+        
     def readch(*char):
         if not char: # 没有传入参数
             Lexer.peek = sys.stdin.read(1)
@@ -99,7 +108,16 @@ class Lexer:
             elif Lexer.peek == '\n':
                 Lexer.line += 1
             Lexer.readch()
+        if Lexer.peek == "/":
+            if Lexer.readch('/'):
+                while True:
+                    if Lexer.readch('\n'):
+                        Lexer.readch()
+                        break
         
+                    
+                    
+            
         if Lexer.peek == '<':       #<- or <= or <
             Lexer.readch()
             next = Lexer.peek
@@ -110,6 +128,7 @@ class Lexer:
                 Lexer.peek = ' '
                 return Word.LE
             elif next == '>':
+                Lexer.peek = ' '
                 return Word.NE 
             else:
                 Lexer.peek = ' '
