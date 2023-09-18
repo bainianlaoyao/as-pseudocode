@@ -84,6 +84,9 @@ class Lexer:
         Lexer.reserve(Word("APPEND",Tag.APPEND))
         Lexer.reserve(Word("OPENFILE",Tag.OPENFILE))
         Lexer.reserve(Word("READFILE",Tag.READFILE))
+        Lexer.reserve(Word("WRITEFILE",Tag.WRITEFILE))
+        Lexer.reserve(Word("CLOSEFILE",Tag.CLOSEFILE))
+
         
     def readch(*char):
         if not char: # 没有传入参数

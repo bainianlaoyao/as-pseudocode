@@ -73,6 +73,27 @@ class Read_file(Stmt):
             self.id.id_f.load()
             Num(self.id.index).load()
             self.emit(op)
+        
+class Write_file(Stmt):
+    def __init__(self,name : Expr, data : Expr):
+        super().__init__() 
+        if data.type != Type.String:
+            self.error("data should be STRING")
+        self.file = name
+        self.data = data
+    def gen(self,a,b):
+        self.file.load()
+        self.data.load()
+        self.emit("write_file")
+class Close_file(Stmt):
+    def __init__(self, name : Expr):
+        super().__init__()
+        if name.type != Type.String:
+            self.error("name type should be STRING")
+        self.file = name
+    def gen(self,a,b):
+        self.file.load()
+        self.emit("close_file")
 class Case(Stmt):
     def __init__(self,target:Expr,cases : list,stmts:list, other : Stmt):
         super().__init__()

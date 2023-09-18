@@ -84,4 +84,6 @@ class Tag:
     APPEND = 190
     OPENFILE = 191
     READFILE = 192
+    WRITEFILE = 193
+    CLOSEFILE = 194
     

@@ -1,9 +1,8 @@
 START
-DECLARE n : REAL
-INPUT n
-IF n > 0 THEN
-    OUTPUT "Its a pos"
-ELSE
-    OUTPUT "Its not"
-ENDIF
+DECLARE line : STRING
+OPENFILE 'file.txt' FOR WRITE
+WRITEFILE 'file.txt', "this 1 line"
+WRITEFILE 'file.txt', "this 3 line"
+
+CLOSEFILE 'file.txt'
 END

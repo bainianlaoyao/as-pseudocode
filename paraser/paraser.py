@@ -216,7 +216,16 @@ class Paraser:
             self.match(',')
             id, last_acc = self.id_get()
             return Read_file(file_identifier,id,last_acc)
-
+        elif t == Tag.WRITEFILE:
+            self.move()
+            file_identifier = self.bool()
+            self.match(',')
+            data = self.bool()
+            return Write_file(file_identifier,data)
+        elif t == Tag.CLOSEFILE:
+            self.move()
+            file_identifier = self.bool()
+            return Close_file(file_identifier)
         elif t == '@':
             self.move()
             args = self.touple(self.bool)
