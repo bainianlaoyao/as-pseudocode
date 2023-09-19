@@ -88,7 +88,7 @@ class Paraser:
             Stmt.Enclosing = while_node
             self.match(Tag.WHILE)
             x = self.bool()
-            self.match(Tag.DO)
+            # self.match(Tag.DO)
             s1 = self.stmts()
             self.match(Tag.ENDWHILE)
             while_node.init(x,s1)

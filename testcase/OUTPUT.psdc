@@ -1,9 +1,5 @@
 START
-OPENFILE 'file.txt' FOR READ
-DECLARE line : STRING
-WHILE NOT EOF('file.txt') DO
-    READFILE 'file.txt', line
-    OUTPUT line
+WHILE TRUE
+    OUTPUT 3
 ENDWHILE
-CLOSEFILE 'file.txt'
 END
