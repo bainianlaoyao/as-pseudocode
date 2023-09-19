@@ -197,6 +197,9 @@ class Output(Stmt):
         for i in self.exprs:
             i.load()
             self.emit('output')
+        String("\n").load()
+        self.emit('output')
+        
 class If(Stmt):
     def __init__(self, x: Expr, s: Stmt):
         super().__init__()
