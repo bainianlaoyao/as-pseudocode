@@ -193,9 +193,9 @@ class VirtualMachine:
 
     def output(self):
         v = self.pop()
-        if v == True:
+        if v == True and is_decimal_or_integer(v) != 0:
             print("TRUE",end='')
-        elif v == False:
+        elif v == False and is_decimal_or_integer(v) != 0:
             print("FALSE",end='')
         else:
             print(v,end = '')

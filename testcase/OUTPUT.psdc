@@ -3,5 +3,6 @@ DECLARE input_value,o_cnt,e_cnt : INTEGER
 input_value <- 0
 o_cnt <- 0
 e_cnt <- 0
-OUTPUT "odd count is:",o_cnt,"even count is:",e_cnt
+OUTPUT "odd count is:",o_cnt," even count is:",e_cnt
+OUTPUT "111"
 END
