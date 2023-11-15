@@ -50,7 +50,7 @@ class Read_file(Stmt):
         if name.type != Type.String:
             self.error("name should be STRING")
         if id.type != Type.String:
-            self.error("id should be type STRING")
+            self.error("variable reveive file content should be type STRING")
         self.file = name
         self.id = id
         self.last_acc= last_acc

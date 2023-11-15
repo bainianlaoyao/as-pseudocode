@@ -1,3 +1,5 @@
+from dis import COMPILER_FLAG_NAMES
+import json
 from lexer import *
 from paraser.paraser import *
 from interpreter import *
@@ -7,34 +9,23 @@ import signal
 import sys
 if __name__ == "__main__": 
     Code.dir_path = os.path.dirname(os.path.abspath(__file__))
-    
+    #default
     origin_sys_stdiin = sys.stdin
-    code_file = Code.dir_path + "/testcase/OUTPUT.psdc"
+    code_file = Code.dir_path + "/testcase/file_read.psdc"
     input_mode = 'stdin'
-    if len(sys.argv) > 1:
-        input_mode = 'stdin'
-        code_file = sys.argv[-1]
-        i = 1
-        while i < len(sys.argv): 
-            if sys.argv[i] == "--input":
-                if i < len(sys.argv) - 1:
-                    try:
-                        i += 1
-                        input_mode = sys.argv[i]
-                    except:
-                        print("please select input mode")
-                        sys.exit(0)
-                    if input_mode not in ("file", "std"):
-                        raise ValueError("Invalid input mode. Use 'file' or 'std' after --input.")
-                    # The last argument is the file address
-                    if input_mode == "file":
-                        try:
-                            i+= 1
-                            input_file = sys.argv[i]
-                        except:
-                            print("please select input mode")
-                            sys.exit(0)
-            i += 1
+    input_file = ""
+    
+    if len(sys.argv) == 2:
+        arg = sys.argv[-1]
+        if arg == '--config':
+            with open("config.json") as config_file:
+                config = json.load(config_file)
+            print(config)
+            code_file = config["code_file"]
+            input_mode = config["input_mode"]
+            input_file = config["input_file"]
+        else:
+            code_file = Code.dir_path + arg
     else:
         if not code_file:
             print("no file")

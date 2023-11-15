@@ -6,6 +6,7 @@ import sys
 import random
 import math
 from typing import Dict, TextIO
+
 class VirtualMachine:
     def __init__(self):
         self.open_files : Dict[str, TextIO] = {}
@@ -239,16 +240,20 @@ class VirtualMachine:
         try :
             file = open("user_files/" + file_name,mode)
             self.open_files[file_name] = file
+            if len(self.open_files) >= 10:
+                self.error("you are open too many files(exceed to 10)")
         except FileNotFoundError:
-            self.error(f"file <{file_name}> not be opened, please check")
+            self.error(f"file <{file_name}> not be founded, please check")
     def read_file(self):
         file_name = self.pop()
         try:
-            file = self.open_files[file_name]
+            file = self.open_files.get(file_name,None)
+            if file == None:
+                self.error(f"file <{file_name}> not be opened, please check")
             line = file.readline()
             if line == '':
                 self.error(f"file <{file_name}> is be read when already reach EOF")
-            self.push(line)
+            self.push(line.replace("\r",'').replace("\n",''))
         except FileNotFoundError:
             self.error(f"file <{file_name}> not be opened, please check")
     def write_file(self):

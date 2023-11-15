@@ -215,16 +215,23 @@ class Paraser:
             file_identifier = self.bool()
             self.match(',')
             id, last_acc = self.id_get()
+            
+            if file_identifier == None:
+                self.error("missing or incorrect argument")
             return Read_file(file_identifier,id,last_acc)
         elif t == Tag.WRITEFILE:
             self.move()
             file_identifier = self.bool()
             self.match(',')
             data = self.bool()
+            if data == None:
+                self.error("missing or incorrect argument")
             return Write_file(file_identifier,data)
         elif t == Tag.CLOSEFILE:
             self.move()
             file_identifier = self.bool()
+            if file_identifier == None:
+                self.error("missing or incorrect argument")
             return Close_file(file_identifier)
         elif t == '@':
             self.move()
