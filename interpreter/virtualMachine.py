@@ -309,6 +309,12 @@ class VirtualMachine:
     def Rand(self):
         v = self.pop()
         self.push(random.random()*v)
+    def Str(self):
+        v = self.pop()
+        self.push(str(v))
+    def Float(self):
+        v= self.pop()
+        self.push(float(v))
     def for_rel_change_sign(self):
         step = self.pop()
         e2 = self.pop()

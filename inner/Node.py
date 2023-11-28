@@ -78,7 +78,10 @@ class call_function(Expr):
         set_types = Code.frames[name.lexeme].args_type
         if len(self.args) == len(set_types):
             for i in range(len(self.args)):
-                if self.args[i].type != set_types[i]:
+                if isinstance(set_types[i],list):
+                    if self.args[i].type not in set_types[i]:
+                        self.error(F"args type error:arg {i + 1} type error")
+                elif self.args[i].type != set_types[i]:
                     self.error(F"args type error:arg {i + 1} type error")
                 if Type.is_pointer(set_types[i]):
                     if not isinstance(self.args[i],Id):

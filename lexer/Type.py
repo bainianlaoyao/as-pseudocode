@@ -12,7 +12,12 @@ class Type(Word):
     
     def __eq__(self, other):
         if isinstance(other, Type):
-            return self.lexeme == other.lexeme
+            if self.lexeme == other.lexeme:
+                return True
+            elif self.lexeme in ["INTEGER","REAL"] and other.lexeme in ["INTEGER","REAL"]:
+                return True
+            else:
+                return False
         return False
     def __init__(self, lexeme : str, tag : int,w:int):
         super().__init__(lexeme,tag)

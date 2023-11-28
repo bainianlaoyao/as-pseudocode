@@ -1,0 +1,9 @@
+builtin
+START
+    FUNCTION STR_TO_NUM(n : $(STRING,CHAR)) RETURNS REAL
+        @(n,"Float")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT 1+STR_TO_NUM("33.3")
+    OUTPUT 2+STR_TO_NUM("33")
+END

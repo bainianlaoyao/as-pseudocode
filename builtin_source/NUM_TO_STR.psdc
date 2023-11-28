@@ -1,0 +1,9 @@
+builtin
+START
+    FUNCTION NUM_TO_STR(n : $(INTEGER,REAL)) RETURNS STRING
+        @(n,"Str")@
+        @("Return")@
+    ENDFUNCTION
+    OUTPUT NUM_TO_STR(20)
+    OUTPUT NUM_TO_STR(20.1)
+END

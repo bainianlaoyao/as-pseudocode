@@ -336,17 +336,24 @@ class Paraser:
             if self.look.tag == ',':
                 self.move()
         self.match(':')
-        type = self.type()
+        if self.look.tag == "$":
+            self.move()
+            type = self.touple(self.type)
+        else:
+            type = self.type()
         # if is_pointer:
         #     type = Type.to_pointer(type)
         for i in id_list:
             if is_pointer:
-                type = Type.to_pointer(type)
+                type = Type.to_pointer(type[0])
                 id = Pointer(i,type,self.env.get_used(),self.env.get_scope())
             else:  
                 id = Id(i,type,self.env.get_used(),self.env.get_scope())
             self.env.put(i,id)
-            Code.add_names(type)
+            if isinstance(type,list):
+                Code.add_names(type[0])
+            else:
+                Code.add_names(type)
             Code.add_func_arg_type(type)
             Code.emit_code('store_id_arg',id.offset)
     def touple(self,elem_method):

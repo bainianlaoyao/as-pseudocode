@@ -114,6 +114,8 @@ class Lexer:
                     if Lexer.readch('\n'):
                         Lexer.readch()
                         break
+            else:
+                return Token("/")
         
                     
                     

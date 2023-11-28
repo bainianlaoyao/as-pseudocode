@@ -11,7 +11,7 @@ if __name__ == "__main__":
     Code.dir_path = os.path.dirname(os.path.abspath(__file__))
     #default
     origin_sys_stdiin = sys.stdin
-    code_file = Code.dir_path + "/testcase/file_read.psdc"
+    code_file = Code.dir_path + "/testcase/func_scope.psdc"
     input_mode = 'stdin'
     input_file = ""
     
@@ -25,7 +25,7 @@ if __name__ == "__main__":
             input_mode = config["input_mode"]
             input_file = config["input_file"]
         else:
-            code_file = Code.dir_path + arg
+            code_file = arg
     else:
         if not code_file:
             print("no file")
@@ -47,7 +47,7 @@ if __name__ == "__main__":
         raise Exception("Timed out!")
 
     signal.signal(signal.SIGALRM, signal_handler)
-    signal.alarm(30)   # Ten seconds
+    signal.alarm(1000)   # 30 seconds
     
     try:
         vm.run_code()
