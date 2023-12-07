@@ -20,7 +20,7 @@ if __name__ == "__main__":
         if arg == '--config':
             with open("config.json") as config_file:
                 config = json.load(config_file)
-            print(config)
+            # print(config)
             code_file = config["code_file"]
             input_mode = config["input_mode"]
             input_file = config["input_file"]
